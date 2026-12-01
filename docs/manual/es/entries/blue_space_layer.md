@@ -20,9 +20,9 @@ El espacio azul se deriva de forma independiente del espacio público abierto, c
 
 **Código (GHSCI):**
 
-- [`process/subprocesses/_06_open_space_areas_setup.py:365`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L365) `blue_space_criteria()`
-- [`process/subprocesses/_06_open_space_areas_setup.py:381`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L381) `blue_space_setup()`
-- [`process/subprocesses/_06_open_space_areas_setup.py:485`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L485) `blue_space_nodes_setup_query()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:365`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_06_open_space_areas_setup.py#L365) `blue_space_criteria()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:381`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_06_open_space_areas_setup.py#L381) `blue_space_setup()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:485`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_06_open_space_areas_setup.py#L485) `blue_space_nodes_setup_query()`
 
 ## Lo usan
 

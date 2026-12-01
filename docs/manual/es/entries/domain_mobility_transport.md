@@ -30,7 +30,7 @@ La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de la
 
 **Recetas:** [R11. Normalización: el Índice Ajustado de Mazziotta–Pareto (AMPI)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas congeladas y recálculo de un escenario](../03_recipes.md#r14), [R15. Recálculo con pesos del usuario en una escala de 0 a 100 (propuesta)](../03_recipes.md#r15)
 
-**Código (GHSCI):** [`process/subprocesses/_composite_index.py:1874`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_composite_index.py#L1874) `score()`, [`process/subprocesses/_composite_index.py:1838`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_composite_index.py#L1838) `mpi_aggregate()`
+**Código (GHSCI):** [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`, [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
 ## Resultados
 

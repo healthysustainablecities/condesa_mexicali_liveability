@@ -55,7 +55,7 @@ denue_fresh_food: &denue
 
 **Code (GHSCI):**
 
-- [`process/subprocesses/_05_compile_destinations.py:201`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_05_compile_destinations.py#L201) `compile_poi_destinations()`
+- [`process/subprocesses/_05_compile_destinations.py:201`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_05_compile_destinations.py#L201) `compile_poi_destinations()`
 
 ## Used by
 
