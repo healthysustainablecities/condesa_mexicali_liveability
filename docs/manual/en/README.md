@@ -26,6 +26,7 @@ PDF: [`mexicali_uli_manual_en.pdf`](../pdf/mexicali_uli_manual_en.pdf)
   - [R12. Aggregation: domains, shared indicators and the index](03_recipes.md#r12)
   - [R13. From sample points to areas](03_recipes.md#r13)
   - [R14. Frozen goalposts and recalculating a scenario](03_recipes.md#r14)
+  - [R15. Recalculating with user weights on a 0–100 scale (proposed)](03_recipes.md#r15)
 - **4. Index**
   - [Mexicali Urban Liveability Index](entries/uli.md)
   - [Mexicali Urban Liveability Index: Walkability (300 m), without thermal comfort attenuation](entries/uli_plain.md)

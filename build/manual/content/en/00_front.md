@@ -30,7 +30,7 @@ This manual is the **cookbook** for that work. It is written for a team re-imple
 
 ## How to read an entry
 
-Recipes (R1–R14, [section 3](03_recipes.md)) describe each shared method once; entries cite them. Code references link to the exact line on GitHub at the commit given above. Configuration references point to the copy of the region configuration published with this manual ([`data/{{fact:config_name}}`](../data/{{fact:config_name}})), whose comments record why each choice was made.
+Recipes (R1–R15, [section 3](03_recipes.md)) describe each shared method once; entries cite them. Code references link to the exact line on GitHub at the commit given above. Configuration references point to the copy of the region configuration published with this manual ([`data/{{fact:config_name}}`](../data/{{fact:config_name}})), whose comments record why each choice was made.
 
 Scores are points above or below the study region average (0): each indicator is re-scaled so that the study region's mean, over all sample points, scores 0, and 30 points span its observed range on either side ([R11](03_recipes.md#r11)). Domain and index scores combine those scores, less a penalty for imbalance ([R12](03_recipes.md#r12)).
 

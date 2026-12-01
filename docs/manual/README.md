@@ -15,4 +15,4 @@ Carl Higgs, Eugen Resendiz, Juan Ernesto Díaz Noguez y el equipo del Tecnológi
 
 Licencia / licence: el manual, [CC BY 4.0](LICENSE.md); el código, MIT. Los datos de insumo conservan sus propias licencias. / The manual, [CC BY 4.0](LICENSE.md); the code, MIT. Input data keep their own licences.
 
-Generado con / built with `build/manual/manual.py` (2026-11-11).
+Generado con / built with `build/manual/manual.py` (2026-12-01).

@@ -49,7 +49,7 @@ r = ghsci.Region('data/MX/MX_Mexicali_2025_ULI.yml')
 r.analysis()
 ```
 
-El proceso ejecuta `_00` a `_12` en secuencia ([`process/analysis.py:84`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/analysis.py#L84) `analysis()`). Para esta región agrega:
+El proceso ejecuta `_00` a `_12` en secuencia ([`process/analysis.py:84`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/analysis.py#L84) `analysis()`). Para esta región agrega:
 
 - **Puntos de muestra** en áreas sin población y uno por lote de Condesa ([R1](03_recipes.md#r1)).
 - **Acceso a pie** a cada destino configurado a 300, 500, 1,000 y 1,500 m, los conjuntos de diversidad y los centros de actividad ([R2](03_recipes.md#r2)–[R4](03_recipes.md#r4)).

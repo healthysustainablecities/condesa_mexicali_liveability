@@ -22,6 +22,12 @@
 // scores.  It is always labelled exploratory, and the published scores return
 // the moment the weights are reset.
 //
+// It is aggregated on the scale the analysis calculates on, on which every score
+// is positive (the penalty divides by the mean): scores reported relative to the
+// reference are shifted back to it, and scores on the 0-100 scale (`scale:
+// '0-100'`) are mapped back to the AMPI's 70-130, r = 70 + 0.6 s, and the
+// results forward again, s = (r - 70) / 0.6 (see calculationScale).
+//
 // An indicator may count towards several domains, with a share of its weight
 // in each (`share`, a third in each of three); a reader's weight for it scales
 // every share alike, so it is set once, not once per domain.
@@ -109,6 +115,25 @@ const REFERENCE_SCORE = 100;
 export function referenceOf(structure) {
   const value = Number((structure || {}).reference_value);
   return Number.isFinite(value) ? value : REFERENCE_SCORE;
+}
+
+// the AMPI score of a value at its lower goalpost, and the AMPI points per
+// point of the 0-100 scale, as in _composite_index (AMPI_FLOOR, AMPI_PER_POINT)
+const AMPI_FLOOR = 70;
+const AMPI_PER_POINT = 0.6;
+
+/**
+ * How reported scores map onto the scale the index is calculated on, where
+ * the reference is 100 and every score is positive: calculated = floor + per
+ * × reported.  Scores relative to the reference are only shifted (per 1);
+ * scores on the 0-100 scale (`scale: '0-100'`) are the AMPI's 70-130 re-scaled
+ * (floor 70, per 0.6).  The penalty, a difference, maps by `per` alone.
+ */
+export function calculationScale(structure) {
+  if ((structure || {}).scale === '0-100') {
+    return { floor: AMPI_FLOOR, per: AMPI_PER_POINT };
+  }
+  return { floor: REFERENCE_SCORE - referenceOf(structure), per: 1 };
 }
 
 /** The share of an indicator's weight it carries in a domain (1 if alone). */
@@ -293,9 +318,12 @@ export function activeIndex(structure, settings) {
 
   // the indicators a score is made of: exported, varying, and active
   const counted = (i) => i.column && i.active && !i.dropped;
-  // scores reported relative to the reference are aggregated on the scale on
-  // which it is 100, as the analysis does: the penalty divides by the mean
-  const offset = REFERENCE_SCORE - referenceOf(structure);
+  // scores are aggregated on the scale the analysis calculates on, on which
+  // the reference is 100 and every score positive (the penalty divides by the
+  // mean), and reported on the index's own: relative to the reference, or 0-100
+  const { floor, per } = calculationScale(structure);
+  const calculated = (v) => floor + per * v;
+  const reported = (v) => (v - floor) / per;
   const values = (given) => {
     if (!custom || !given) return given;
     const out = { ...given };
@@ -307,28 +335,35 @@ export function activeIndex(structure, settings) {
         scored.map((i) => {
           const v = Number(given[i.column]);
           return given[i.column] === null || given[i.column] === undefined
-            || !Number.isFinite(v) ? null : v + offset;
+            || !Number.isFinite(v) ? null : calculated(v);
         }),
         // a member shared with other domains counts its share here
         scored.map((i) => i.weight * shareOf(i)),
         negative,
       );
       const score = result ? result.index : null;
-      if (domain.column) out[domain.column] = score === null ? null : score - offset;
+      if (domain.column) out[domain.column] = score === null ? null : reported(score);
       scores.push(score);
       weights.push(domain.weight);
     }
     const index = ampi(scores, weights, negative);
-    out[shown.columns.index] = index ? index.index - offset : null;
-    out[shown.columns.mean] = index ? index.mean - offset : null;
-    out[shown.columns.penalty] = index ? index.penalty : null;
+    out[shown.columns.index] = index ? reported(index.index) : null;
+    out[shown.columns.mean] = index ? reported(index.mean) : null;
+    out[shown.columns.penalty] = index ? index.penalty / per : null;
     return out;
   };
 
+  // the same mappings as MapLibre expressions
+  const calculatedExpression = (column) => (per === 1
+    ? ['+', floor, numberOf(column)]
+    : ['+', floor, ['*', per, numberOf(column)]]);
+  const reportedExpression = (expression) => (per === 1
+    ? ['-', expression, floor]
+    : ['/', ['-', expression, floor], per]);
   const domainExpression = (domain, i) => ampiExpression(
     domain.indicators.filter(counted).map((x) => ({
       weight: x.weight * shareOf(x),
-      expression: ['+', offset, numberOf(x.column)],
+      expression: calculatedExpression(x.column),
     })),
     negative,
     `d${i}_`,
@@ -347,20 +382,20 @@ export function activeIndex(structure, settings) {
       return guard(
         domain.indicators.filter((x) => counted(x) && x.weight > 0)
           .map((x) => x.column),
-        ['-', domainExpression(domain, d), offset],
+        reportedExpression(domainExpression(domain, d)),
       );
     }
     if (column !== shown.columns.index) return null;
     const inputs = shown.domains.filter((x) => x.weight > 0).flatMap((x) =>
       x.indicators.filter((y) => counted(y) && y.weight > 0)
         .map((y) => y.column));
-    return guard(inputs, ['-', ampiExpression(
+    return guard(inputs, reportedExpression(ampiExpression(
       shown.domains.map((domain, i) => ({
         weight: domain.weight, expression: domainExpression(domain, i),
       })).filter((p) => p.expression),
       negative,
       'x_',
-    ), offset]);
+    )));
   };
 
   return {

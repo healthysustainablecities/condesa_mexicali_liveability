@@ -88,11 +88,11 @@
 
 **Code (GHSCI):**
 
-- [`process/subprocesses/_accessibility_spec.py:806`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_accessibility_spec.py#L806) `_banded_distances()`
-- [`process/subprocesses/setup_sp.py:888`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/setup_sp.py#L888) `create_full_nodes()`
-- [`process/subprocesses/_accessibility_spec.py:1272`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_accessibility_spec.py#L1272) `sample_point_access()`
-- [`process/subprocesses/_composite_index.py:1819`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_composite_index.py#L1819) `normalise()`
-- [`process/subprocesses/_composite_index.py:1838`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_composite_index.py#L1838) `mpi_aggregate()`
+- [`process/subprocesses/_accessibility_spec.py:955`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_accessibility_spec.py#L955) `_banded_distances()`
+- [`process/subprocesses/setup_sp.py:938`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/setup_sp.py#L938) `create_full_nodes()`
+- [`process/subprocesses/_accessibility_spec.py:1438`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_accessibility_spec.py#L1438) `sample_point_access()`
+- [`process/subprocesses/_composite_index.py:1819`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_composite_index.py#L1819) `normalise()`
+- [`process/subprocesses/_composite_index.py:1838`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_composite_index.py#L1838) `mpi_aggregate()`
 
 |  | Sample point variable | Transform | Goalposts (scale scored) | inf – sup | skew / kurt. / tied | Flags |
 |---|---|---|---|---|---|---|

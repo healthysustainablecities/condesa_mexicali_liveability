@@ -319,6 +319,9 @@ recalculation:
   common:
     es: 'Con las metas congeladas del archivo de parámetros (`Ref`, `Mín.`, `Máx.`, R14), una nueva puntuación es `r = 100 ± 60·(x − Ref)/(Máx. − Mín.)` sin volver a resolver metas; el dominio y el índice se recalculan con R12 y se resta 100. Así un escenario se compara con la línea base en la misma escala.'
     en: 'With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.'
+  weights:
+    es: 'Para una herramienta que recalcula manzanas o lotes con pesos elegidos por el usuario, R15 propone puntuar cada indicador contra metas fijas (un piso y una meta, no el promedio de la región de estudio) y reportar en una escala de 0 a 100. Los pesos se aplican solo a los seis dominios, la fórmula no cambia, y R15 incluye un ejemplo resuelto, una implementación de referencia y valores de prueba.'
+    en: 'For a tool that recalculates manzanas or lots with weights the user chooses, R15 proposes scoring each indicator against fixed goalposts (a floor and a target, not the study region average) and reporting on a 0–100 scale. Weights apply to the six domains only, the formula is unchanged, and R15 gives a worked example, a reference implementation and test values.'
   network:
     es: 'Un destino nuevo o retirado, o un cambio en la red peatonal, cambia `d` solo en los puntos cuyo destino más cercano cambia: basta un Dijkstra multi-origen desde los destinos afectados, limitado a 1,500 m, tomando el mínimo con la distancia previa.'
     en: 'A destination added or removed, or a change to the pedestrian network, changes `d` only at points whose nearest destination changes: a multi-source Dijkstra from the affected destinations, limited to 1,500 m, taking the minimum with the previous distance, suffices.'

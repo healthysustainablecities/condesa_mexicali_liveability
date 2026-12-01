@@ -20,9 +20,9 @@ Blue space is derived independently of public open space, from OpenStreetMap wat
 
 **Code (GHSCI):**
 
-- [`process/subprocesses/_06_open_space_areas_setup.py:365`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_06_open_space_areas_setup.py#L365) `blue_space_criteria()`
-- [`process/subprocesses/_06_open_space_areas_setup.py:381`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_06_open_space_areas_setup.py#L381) `blue_space_setup()`
-- [`process/subprocesses/_06_open_space_areas_setup.py:485`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_06_open_space_areas_setup.py#L485) `blue_space_nodes_setup_query()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:365`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L365) `blue_space_criteria()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:381`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L381) `blue_space_setup()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:485`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L485) `blue_space_nodes_setup_query()`
 
 ## Used by
 

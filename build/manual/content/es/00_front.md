@@ -30,7 +30,7 @@ Este manual es el **recetario** de ese trabajo. Está escrito para un equipo que
 
 ## Cómo leer una entrada
 
-Las recetas (R1–R14, [sección 3](03_recipes.md)) describen una sola vez cada método compartido; las entradas las citan. Las referencias al código enlazan a la línea exacta en GitHub en la versión indicada arriba. Las referencias a la configuración apuntan a la copia de la configuración de la región publicada con este manual ([`data/{{fact:config_name}}`](../data/{{fact:config_name}})), cuyos comentarios registran por qué se tomó cada decisión.
+Las recetas (R1–R15, [sección 3](03_recipes.md)) describen una sola vez cada método compartido; las entradas las citan. Las referencias al código enlazan a la línea exacta en GitHub en la versión indicada arriba. Las referencias a la configuración apuntan a la copia de la configuración de la región publicada con este manual ([`data/{{fact:config_name}}`](../data/{{fact:config_name}})), cuyos comentarios registran por qué se tomó cada decisión.
 
 Las puntuaciones son puntos por encima o por debajo del promedio de la región de estudio (0). Cada indicador se reescala de modo que la media de la región de estudio, sobre todos los puntos de muestra, vale 0, y su rango observado abarca 30 puntos a cada lado ([R11](03_recipes.md#r11)). Las puntuaciones de dominio y del índice combinan esas puntuaciones, menos una penalización por desequilibrio ([R12](03_recipes.md#r12)).
 

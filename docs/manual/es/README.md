@@ -26,6 +26,7 @@ PDF: [`mexicali_uli_manual_es.pdf`](../pdf/mexicali_uli_manual_es.pdf)
   - [R12. Agregación: dominios, indicadores compartidos e índice](03_recipes.md#r12)
   - [R13. De los puntos de muestra a las áreas](03_recipes.md#r13)
   - [R14. Metas congeladas y recálculo de un escenario](03_recipes.md#r14)
+  - [R15. Recálculo con pesos del usuario en una escala de 0 a 100 (propuesta)](03_recipes.md#r15)
 - **4. Índice**
   - [Índice de entornos vivibles para Mexicali](entries/uli.md)
   - [Índice de entornos vivibles para Mexicali: Caminabilidad (300 m), sin atenuación por confort térmico](entries/uli_plain.md)

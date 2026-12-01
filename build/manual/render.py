@@ -31,10 +31,14 @@ from sources import (
 from stats import REGIONS, cross_check
 
 ULI_REPO = 'https://github.com/healthysustainablecities/condesa_mexicali_liveability'
+SCALE_0_100 = SITE / 'build' / '_work' / 'scale_0_100'
 DATA_FILES = [
     CONFIG,
     OUTPUTS / f'{CODENAME}_composite_uli_parameters.yml',
     OUTPUTS / f'{CODENAME}_composite_uli_plain_parameters.yml',
+    # written by build/manual/scale_0_100.py, cited by recipe R15
+    SCALE_0_100 / 'uli_100_goalposts_proposed.csv',
+    SCALE_0_100 / 'uli_100_test_vectors.csv',
 ]
 
 KIND_RECIPES = {
@@ -807,11 +811,11 @@ class Builder:
                 f"{self.t('field.higher' if i.get('polarity') != 'negative' else 'field.lower', lang)} |")
         lines.append('')
         theory = (
-            'La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de las puntuaciones normalizadas de sus indicadores (R12): cada indicador pesa `weight × parte`, normalizado sobre los indicadores con valor; `M` es su media ponderada, `S` su desviación ponderada y la puntuación es `M − S·(S/M)`, menos 100. En la variante `uli_plain` la caminabilidad no se atenúa y, en el entorno medioambiental, se activa el confort térmico.'
+            'La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de las puntuaciones normalizadas de sus indicadores (R12): cada indicador pesa `peso × parte`, normalizado sobre los indicadores con valor (el peso es 1 para todos; la parte es `1/k` para un indicador que cuenta en `k` dominios, de modo que cuenta una sola vez en total); `M` es su media ponderada, `S` su desviación ponderada y la puntuación es `M − S·(S/M)`, menos 100. En la variante `uli_plain` la caminabilidad no se atenúa y, en el entorno medioambiental, se activa el confort térmico.'
             if lang == 'es' else
-            "The domain score is the weighted Mazziotta–Pareto composite of its indicators' normalised scores (R12): each indicator weighs `weight × share`, normalised over the indicators with a value; `M` is their weighted mean, `S` their weighted deviation, and the score is `M − S·(S/M)`, less 100. In the `uli_plain` variant walkability is not attenuated and, in the ambient environment, thermal comfort is activated.")
+            "The domain score is the weighted Mazziotta–Pareto composite of its indicators' normalised scores (R12): each indicator weighs `weight × share`, normalised over the indicators with a value (the weight is 1 for every indicator; the share is `1/k` for an indicator counted in `k` domains, so that it counts once in all); `M` is their weighted mean, `S` their weighted deviation, and the score is `M − S·(S/M)`, less 100. In the `uli_plain` variant walkability is not attenuated and, in the ambient environment, thermal comfort is activated.")
         lines += [f"## {e('theory')}", '', theory, '',
-                  f"**{self.t('field.recipes', lang)}:** " + ', '.join(self.recipe_link(r, lang, here) for r in ('R11', 'R12', 'R13', 'R14')),
+                  f"**{self.t('field.recipes', lang)}:** " + ', '.join(self.recipe_link(r, lang, here) for r in ('R11', 'R12', 'R13', 'R14', 'R15')),
                   '', f"**{self.t('field.code', lang)}:** {self.code('_composite_index.py', 'score')}, {self.code('_composite_index.py', 'mpi_aggregate')}", '']
         cols = [('uli', d['column'])]
         plain = (self.variants.get('uli_plain') or {}).get('domains', {}).get(name)
@@ -869,17 +873,28 @@ class Builder:
         formula = ('```text\n'
                    'r_i      = 100 ± 60 · (x_i − Ref_i) / (Max_i − Min_i)                 (R11)\n'
                    'domain_d = M_d − S_d · (S_d / M_d),  w_i ∝ weight_i · share_{i,d}       (R12)\n'
-                   'index    = M − S · (S / M)  over the six scored domains, equal weights\n'
+                   'index    = M − S · (S / M)  over the six scored domains, W_d = 1\n'
                    'reported = index − 100   (0 = study region average)\n'
                    '```')
-        lines += [f"## {e('theory')}", '', formula, '',
-                  f"**{self.t('field.recipes', lang)}:** " + ', '.join(self.recipe_link(f'R{n}', lang, here) for n in range(10, 15)), '']
+        weights = (
+            'Todos los pesos valen 1: el índice publicado no está ponderado, como el de Higgs et al. (2019). '
+            'La *parte* (`share`) es un recurso propio de este índice, no de Mazziotta y Pareto: un indicador que cuenta en `k` dominios cuenta `1/k` en cada uno, de modo que cuenta una sola vez en total. '
+            'Por eso un indicador de un dominio con pocos miembros pesa más en el índice ({{fact:eff_min}} a {{fact:eff_max}}, el peso efectivo). '
+            'Los pesos personalizados del tablero se describen en R12; el recálculo por área pequeña con pesos del usuario y en una escala de 0 a 100, propuesto para Reimagina Urbano, en R15.'
+            if lang == 'es' else
+            'Every weight is 1: the published index is unweighted, as in Higgs et al. (2019). '
+            "The *share* is this index's own device, not Mazziotta and Pareto's: an indicator counted in `k` domains counts `1/k` in each, so that it counts once in all. "
+            'An indicator in a domain with few members therefore counts for more in the index ({{fact:eff_min}} to {{fact:eff_max}}, its effective weight). '
+            "The dashboard's custom weights are described in R12; recalculating small areas with user weights on a 0–100 scale, proposed for Reimagina Urbano, in R15.")
+        lines += [f"## {e('theory')}", '', formula, '', self.resolve(weights, lang, here), '',
+                  f"**{self.t('field.recipes', lang)}:** " + ', '.join(self.recipe_link(f'R{n}', lang, here) for n in range(10, 16)), '']
         lines += [f"## {e('practice')}", '',
                   f"**{self.t('field.config', lang)}:** {self.cfg('composite_indices:', here)}; "
                   f"[`{CODENAME}_composite_{name}_parameters.yml`]({rel(here, f'../data/{CODENAME}_composite_{name}_parameters.yml')})", '',
                   f"**{self.t('field.code', lang)}:** " + ', '.join(self.code('_composite_index.py', f) for f in ('resolve_parameters', 'score', 'mpi_aggregate', 'propagate')), '']
         lines += [f"## {e('recalculation')}", '', self.t('recalculation.common', lang), '',
-                  self.recipe_link('R14', lang, here), '']
+                  self.t('recalculation.weights', lang), '',
+                  self.recipe_link('R14', lang, here) + ' · ' + self.recipe_link('R15', lang, here), '']
         cols = [(name, columns['index']), (f'{name}_mean', columns['mean']),
                 (f'{name}_penalty', columns['penalty'])]
         for _, c in cols:

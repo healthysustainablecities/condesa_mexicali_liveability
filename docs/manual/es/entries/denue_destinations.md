@@ -55,7 +55,7 @@ denue_fresh_food: &denue
 
 **Código (GHSCI):**
 
-- [`process/subprocesses/_05_compile_destinations.py:201`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_05_compile_destinations.py#L201) `compile_poi_destinations()`
+- [`process/subprocesses/_05_compile_destinations.py:201`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_05_compile_destinations.py#L201) `compile_poi_destinations()`
 
 ## Lo usan
 

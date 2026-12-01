@@ -7,9 +7,9 @@
 | Project | Mexicali Urban Liveability Index (*Índice de entornos vivibles para Mexicali*), Mexicali and the Condesa district, Baja California, Mexico |
 | Project team | Carl Higgs (RMIT University), Eugen Resendiz, Juan Ernesto Díaz Noguez and the team from Tecnológico de Monterrey |
 | Funding | Tecnológico de Monterrey, 2026 |
-| Software | Global Healthy and Sustainable City Indicators (GHSCI) 4.15.2 (environment 4.15.0), `mexicali` branch ([`f039096`](https://github.com/healthysustainablecities/global-indicators/tree/f03909611dba336c2728fffab6d697779487d0b1)) |
+| Software | Global Healthy and Sustainable City Indicators (GHSCI) 4.15.2 (environment 4.15.0), `mexicali` branch ([`cb94124`](https://github.com/healthysustainablecities/global-indicators/tree/cb94124c630ab3ff3c4cd361c4eb87289cf61522)) |
 | Analysis run | 2026-09-26; composite goalposts resolved 2026-09-26 from 154,239 sample points |
-| Manual built | 2026-11-11 from the ULI repository at `c453d78` |
+| Manual built | 2026-12-01 from the ULI repository at `ef5c10f` |
 | Status | Draft for review by the project team. Spanish text drafted for review by Eugen Resendiz and Juan Ernesto Díaz Noguez; where the indicator register gives a rationale only in English, the Spanish edition marks its translation as preliminary. |
 | Licence | This manual (text, maps and tables): [CC BY 4.0](../LICENSE.md). The code that builds it, and the rest of the repository: MIT. Input datasets keep their own licences ([Appendix D](D_datasets.md)), and maps and values derived from them remain subject to those terms where they impose conditions (for example, UTCI was modelled with FABDEM terrain, CC BY-NC-SA 4.0). |
 
@@ -30,7 +30,7 @@ This manual is the **cookbook** for that work. It is written for a team re-imple
 
 ## How to read an entry
 
-Recipes (R1–R14, [section 3](03_recipes.md)) describe each shared method once; entries cite them. Code references link to the exact line on GitHub at the commit given above. Configuration references point to the copy of the region configuration published with this manual ([`data/MX_Mexicali_2025_ULI.yml`](../data/MX_Mexicali_2025_ULI.yml)), whose comments record why each choice was made.
+Recipes (R1–R15, [section 3](03_recipes.md)) describe each shared method once; entries cite them. Code references link to the exact line on GitHub at the commit given above. Configuration references point to the copy of the region configuration published with this manual ([`data/MX_Mexicali_2025_ULI.yml`](../data/MX_Mexicali_2025_ULI.yml)), whose comments record why each choice was made.
 
 Scores are points above or below the study region average (0): each indicator is re-scaled so that the study region's mean, over all sample points, scores 0, and 30 points span its observed range on either side ([R11](03_recipes.md#r11)). Domain and index scores combine those scores, less a penalty for imbalance ([R12](03_recipes.md#r12)).
 

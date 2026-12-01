@@ -23,9 +23,9 @@ Un **gran espacio verde público** (LPUGS) es un espacio público abierto de al 
 
 **Código (GHSCI):**
 
-- [`process/subprocesses/_06_open_space_areas_setup.py:43`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_06_open_space_areas_setup.py#L43) `aos_setup_queries()`
-- [`process/subprocesses/_earth_engine_indicators.py:282`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_earth_engine_indicators.py#L282) `lpugs_analysis()`
-- [`process/subprocesses/_earth_engine_indicators.py:664`](https://github.com/healthysustainablecities/global-indicators/blob/f03909611dba336c2728fffab6d697779487d0b1/process/subprocesses/_earth_engine_indicators.py#L664) `lpugs_indicators()`
+- [`process/subprocesses/_06_open_space_areas_setup.py:43`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_06_open_space_areas_setup.py#L43) `aos_setup_queries()`
+- [`process/subprocesses/_earth_engine_indicators.py:282`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_earth_engine_indicators.py#L282) `lpugs_analysis()`
+- [`process/subprocesses/_earth_engine_indicators.py:664`](https://github.com/healthysustainablecities/global-indicators/blob/cb94124c630ab3ff3c4cd361c4eb87289cf61522/process/subprocesses/_earth_engine_indicators.py#L664) `lpugs_indicators()`
 
 ## Lo usan
 
