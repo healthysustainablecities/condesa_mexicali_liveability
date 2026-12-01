@@ -2,7 +2,7 @@
 
 [← Volver al contenido](../README.md)
 
-Cada conjunto de diversidad declara sus subtipos como filtros SQL sobre la capa de destinos. El número de subtipos `k` es fijo, de modo que las puntuaciones son comparables entre áreas. La tabla reproduce la configuración.
+Cada conjunto de diversidad declara sus subtipos como filtros SQL sobre la capa de destinos. El número de subtipos es fijo, de modo que las puntuaciones son comparables entre áreas. La tabla reproduce la configuración.
 
 | Conjunto | Subtipo | Filtro (SQL) |
 |---|---|---|

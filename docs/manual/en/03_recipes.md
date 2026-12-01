@@ -2,10 +2,12 @@
 
 Each recipe states a shared method once, in theory (what is computed) and in practice (where GHSCI computes it). It ends with what a re-implementation needs to hold to recalculate it. Indicator entries cite these recipes by number.
 
+The calculations in the theory boxes are written as short Python, with full-word names and a one-sentence comment (`# …`) before each step saying what it does. They show the calculation for one sample point; a name beginning `all_` (such as `all_values`) stands for the same measure at every sample point of the study region. They are written to be read, and to be checked against: GHSCI's own code, linked under *Practice*, does the same over whole tables at once.
+
 <a id="r1"></a>
 ## R1. Sample points and the pedestrian network
 
-**Theory.** Liveability is measured at locations people live and walk from: points every 30 m along the pedestrian network. Each point lies on an edge between two nodes `n1` and `n2`, at along-edge distances `d1` and `d2` from them. A network distance from a point is the lesser of the two routes through its end nodes.
+**Theory.** Liveability is measured at locations people live and walk from: points every 30 m along the pedestrian network. Each point lies on an edge (a stretch of street or path) between two nodes (junctions or dead ends). The database calls these end nodes `n1` and `n2`, and the point's distances to them along the edge `d1` and `d2`. A network distance from a point is the shorter of the two routes, one leaving the edge by each end node.
 
 **Practice.**
 
@@ -21,13 +23,18 @@ The analysis has 154,239 sample points.
 <a id="r2"></a>
 ## R2. Network distance to the nearest destination, censored
 
-**Theory.** For a destination set `D`, attached to the network at the end nodes of its nearest edge with offsets, the node distance is `D(n) = min over destinations (network distance(n, node) + offset)`. The point distance is
+**Theory.** Each destination of a set (all supermarkets, say) is attached to the network at the end nodes of its nearest edge, with the short *offset* from that node to the destination itself.
 
-```text
-d(p) = min( D(n1) + d1 ,  D(n2) + d2 )
+```python
+# A node's distance is the shortest route along the network from it to any destination of the set, offset included.
+node_distance[node] = min(network_distance(node, attached_node) + offset
+                          for attached_node, offset in destination_attachments)
+
+# A sample point can leave its edge by either end, so its distance is the shorter of the two routes.
+point_distance = min(node_distance[n1] + d1, node_distance[n2] + d2)
 ```
 
-Distances are searched in bands (300, 500, 1,000, 1,500 m) and censored at the largest: a node with no destination within 1,500 m has no distance, so neither does the point. A point's value can exceed 1,500 m by up to its offset along the edge.
+Distances are searched in bands (300, 500, 1,000, 1,500 m) and *censored* at the largest: a node with no destination within 1,500 m has no distance, so neither does the point. A point's value can exceed 1,500 m by up to its distance along the edge to its node.
 
 **Practice.**
 
@@ -35,35 +42,63 @@ Distances are searched in bands (300, 500, 1,000, 1,500 m) and censored at the l
 - Point distances are taken from the node distances ([`process/subprocesses/setup_sp.py:938`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/setup_sp.py#L938) `create_full_nodes()`, [`process/subprocesses/setup_sp.py:1003`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/setup_sp.py#L1003) `process_distant_nodes()`).
 - Each destination is a configured specification ([`MX_Mexicali_2025_ULI.yml:464`](../data/MX_Mexicali_2025_ULI.yml#L464)). Its distance is `sp_walk_nearest_node_<name>` at points and `avg_walk_dist_<name>` in areas.
 
-**Recalculation.** Adding or removing a destination changes `d` only where it becomes, or stops being, the nearest. Run a Dijkstra from the changed destinations, limited to 1,500 m, and take the minimum with the stored distance; a removal needs the next-nearest, so store the second-nearest or re-route locally.
+**Recalculation.** Adding or removing a destination changes a point's distance only where it becomes, or stops being, the nearest. Run a Dijkstra from the changed destinations, limited to 1,500 m, and take the minimum with the stored distance; a removal needs the next-nearest, so store the second-nearest or re-route locally.
 
 <a id="r3"></a>
 ## R3. Banded access, and distance from a disamenity
 
-**Theory.** Binary access within distance `D`: `a = 1` if `d ≤ D`, else 0, where a missing distance (nothing within 1,500 m) is 0. For a disamenity (`direction: avoid`), the indicator is distance *from* it: `b = 1 − a`, so nothing within reach scores 1. For an area, the percentage of its sample points with access, `pct_access_walk_<name>_<D>m` (or `pct_beyond_…`).
+**Theory.** Banded access is a yes-or-no measure: is the nearest destination within a given distance (the *band*, such as 500 m)?
+
+```python
+# A point has access (1) if its nearest destination lies within the band, and none (0) if it is further or none was found within 1,500 m.
+access = 1 if point_distance is not None and point_distance <= band else 0
+
+# For a disamenity (direction: avoid), such as a petrol station, the indicator is being beyond the band instead: 1 where access is 0.
+beyond = 1 - access
+
+# For an area, the indicator is the percentage of its sample points with access (or beyond).
+percent_with_access = 100 * sum(access_at_each_point) / number_of_points
+```
+
+The area columns are named `pct_access_walk_<name>_<band>m` (or `pct_beyond_…`).
 
 **Practice.** [`process/subprocesses/_accessibility_spec.py:1438`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_accessibility_spec.py#L1438) `sample_point_access()`, [`process/subprocesses/setup_sp.py:1263`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/setup_sp.py#L1263) `binary_access_score()`. A specification may set its own distances, as the petrol station does (250 m).
 
 <a id="r4"></a>
 ## R4. Diversity of what is reachable
 
-**Theory.** For a set of `k` configured sub-types, `c_g` is the number of distinct destinations of sub-type `g` reachable within distance `D`. Then
+**Theory.** A diversity set is a list of configured sub-types (for food, say: supermarket, market, bakery …). Diversity asks how *evenly* what can be reached is spread across all of them, using normalised Shannon entropy, a standard measure of evenness.
 
-```text
-p_g = c_g / Σ c          H = − Σ_{p_g > 0} p_g · ln p_g  /  ln k          (0 … 1)
-R   = #{g : c_g > 0} / k                                                  (richness)
+```python
+# Count, at each node, the distinct destinations of each sub-type reachable within 500 m along the network.
+node_count[node] = {sub_type: reachable_within(node, sub_type, 500) for sub_type in sub_types}
+
+# A point's count blends its two end nodes' counts, giving the nearer node more weight, so it may be fractional.
+point_count = {sub_type: (1 - d1 / (d1 + d2)) * node_count[n1][sub_type]
+                         + (1 - d2 / (d1 + d2)) * node_count[n2][sub_type]
+               for sub_type in sub_types}
+
+# Each sub-type's proportion is its count divided by the total count over all sub-types.
+total = sum(point_count.values())
+proportions = [count / total for count in point_count.values() if count > 0]
+
+# Diversity runs from 0 (one sub-type or nothing reachable) to 1 (every configured sub-type in equal number).
+diversity = -sum(p * math.log(p) for p in proportions) / math.log(len(sub_types))
+
+# Richness, reported alongside, is the share of configured sub-types with at least one destination reachable.
+richness = sum(1 for count in point_count.values() if count > 0) / len(sub_types)
 ```
 
-`k` is the number of configured sub-types, not the number present, so the score is comparable between places. Reaching nothing, or one sub-type only, scores 0. Counts at a point are interpolated from its end nodes, `c(p) = Σ_i (1 − d_i/(d1 + d2)) · c(n_i)`, so they may be fractional.
+The divisor is the number of sub-types *configured*, not the number present, so the score is comparable between places: reaching two of seven food sub-types does not score as though two were all there were.
 
 **Practice.** [`process/subprocesses/_accessibility_spec.py:448`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_accessibility_spec.py#L448) `diversity_sets()`, [`process/subprocesses/_accessibility_spec.py:1085`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_accessibility_spec.py#L1085) `_banded_counts()`, [`process/subprocesses/_accessibility_spec.py:615`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_accessibility_spec.py#L615) `normalised_entropy()`, [`process/subprocesses/_accessibility_spec.py:642`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_accessibility_spec.py#L642) `richness()`. Sets are configured under [`MX_Mexicali_2025_ULI.yml:595`](../data/MX_Mexicali_2025_ULI.yml#L595). The ULI uses `sp_walk_diversity_<set>_500m`.
 
-**Recalculation.** A destination added within `D` of a point adds 1 to its sub-type's count; recompute `H` at the points affected.
+**Recalculation.** A destination added within 500 m of a point adds 1 to its sub-type's count; recompute diversity at the points affected.
 
 <a id="r5"></a>
 ## R5. Straight-line catchments
 
-**Theory.** `d(p)` is the straight-line distance to the nearest station, searched to `max_distance`. Beyond it there is no value.
+**Theory.** A sample point's distance is the straight-line distance to the nearest station (police or fire), searched only as far as the configured search limit, `max_distance`. A point with no station within that limit has no value.
 
 **Practice.**
 
@@ -74,7 +109,7 @@ R   = #{g : c_g > 0} / k                                                  (richn
 <a id="r6"></a>
 ## R6. Level of traffic stress and the low-stress cycling network
 
-**Theory.** Each link gets a level of traffic stress (LTS) from 1 (suitable for all) to 4, from its cycling facility, speed and assumed traffic. The low-stress network is the links with LTS ≤ 2 where cycling (or walking the bike) is permitted. Distance to the nearest destination along it follows R2, with bands of 500, 1,000, 2,000 and 5,000 m. The rules are in the entry [Cycling network by level of traffic stress](entries/lts_network.md).
+**Theory.** Each link gets a level of traffic stress (LTS) from 1 (suitable for all) to 4, from its cycling facility, speed and assumed traffic. The low-stress network is the links at LTS 1 or 2 where cycling (or walking the bike) is permitted. Distance to the nearest destination along it follows R2, with bands of 500, 1,000, 2,000 and 5,000 m. The rules are in the entry [Cycling network by level of traffic stress](entries/lts_network.md).
 
 **Practice.** [`process/subprocesses/_cycling_lts_network.py:615`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_cycling_lts_network.py#L615) `assign_lts()`, [`process/subprocesses/_cycling_lts_network.py:685`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_cycling_lts_network.py#L685) `add_impedance()`, [`process/subprocesses/_cycling_accessibility.py:461`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_cycling_accessibility.py#L461) `cycling_poi_distance()`. Output: `sp_cycle_safe_nearest_node_<dest>`.
 
@@ -103,58 +138,121 @@ R   = #{g : c_g > 0} / k                                                  (richn
 <a id="r9"></a>
 ## R9. Walkability, and its attenuation by thermal comfort
 
-**Theory.**
+**Theory.** Walkability combines three things that make walking practical: everyday destinations nearby, enough people living around to support them, and a connected street network. In Mexicali's heat, the published index then lowers walkability where daytime thermal comfort is poor.
 
-```text
-DL   = a_fresh_food_market(300) + a_convenience(300) + a_pt_any(300)          (0 … 3)
-W    = z(DL) + z(population density) + z(intersection density)
-         z(x) = (x − mean(x)) / sd(x), over all urban sample points (sample SD)
-h′   = clip( (UTCI − 30) / (50 − 30), 0, 1 )
-W_tm = percentile_rank(W) · (1 − λ · h′),   λ = 0.5
+```python
+# Daily living counts how many of three everyday destinations have one within 300 m (each 1 or 0), from 0 to 3.
+daily_living = fresh_food_market_within_300m + convenience_within_300m + public_transport_within_300m
+
+# A standard score (z-score) says how many standard deviations a value lies above (+) or below (−) the average of all urban sample points.
+def standard_score(value, all_values):
+    return (value - statistics.mean(all_values)) / statistics.stdev(all_values)
+
+# Walkability adds the three standard scores, so that each part counts equally whatever its units.
+walkability = (standard_score(daily_living, all_daily_living)
+               + standard_score(population_density, all_population_density)
+               + standard_score(intersection_density, all_intersection_density))
+
+# Heat discomfort places daytime felt temperature (UTCI, °C) on a scale from 0 at 30 °C to 1 at 50 °C, holding cooler or hotter values at 0 or 1.
+heat_discomfort = min(max((daytime_utci - 30) / (50 - 30), 0), 1)
+
+# The walkability rank is the share of urban sample points no more walkable than this one, from just above 0 to 1.
+walkability_rank = sum(other <= walkability for other in all_walkability) / len(all_walkability)
+
+# The heat weight is the most that heat can take away: half the rank at 50 °C or hotter, nothing at 30 °C or cooler.
+heat_weight = 0.5
+
+# Walkability in heat is the walkability rank, reduced in proportion to heat discomfort.
+walkability_in_heat = walkability_rank * (1 - heat_weight * heat_discomfort)
 ```
 
-The densities are neighbourhood averages within 1,000 m along the network. The percentile rank averages ties and lies in (0, 1]. Attenuation by multiplication means shade cannot make up for having nothing to walk to: a place with nothing within reach scores low however cool it is.
+- The **standard deviation** measures how widely values spread around their average: about two-thirds of values usually lie within one standard deviation of it. Standard scores put measures in different units (people per km², intersections per km², a count of destinations) on a common footing. GHSCI uses the sample standard deviation, as `statistics.stdev` does.
+- The **densities** are neighbourhood averages within 1,000 m along the network.
+- The **rank** is used, rather than walkability itself, because walkability has no fixed bounds, while the rank always runs from 0 to 1, so that "half" means the same everywhere. Points with equal walkability share the average of their ranks.
+- **30 °C and 50 °C** are fixed bounds of the felt temperature scale, not Mexicali's own range: nine in ten of the city's sample points lie between 43.8 and 46.0 °C (the 5th and 95th percentiles), and all of the city is very hot.
+- **Multiplying** rather than adding means shade cannot make up for having nothing to walk to: a place with nothing within reach scores low however cool it is.
 
-**Practice.** [`process/subprocesses/_11_neighbourhood_analysis.py:116`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_11_neighbourhood_analysis.py#L116) `compute_nodes_pop_intersect_density()`, [`process/subprocesses/_walkability_variants.py:275`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_walkability_variants.py#L275) `compute_variants()`, [`process/subprocesses/_walkability_variants.py:270`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_walkability_variants.py#L270) `percentile_rank()`, [`process/subprocesses/_walkability_variants.py:261`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_walkability_variants.py#L261) `rescale()` ([`MX_Mexicali_2025_ULI.yml:909`](../data/MX_Mexicali_2025_ULI.yml#L909)). The bounds each heat measure was re-scaled between are recorded in the comment of the `sample_points_walkability` table. The observed 5th and 95th percentiles of daytime UTCI were 43.8 and 46.0 °C.
+In the configuration the heat weight is `attenuation` and the bounds are the heat measure's `range`; the database names walkability in heat `sp_walk_idx_300_tm`.
+
+**Practice.** [`process/subprocesses/_11_neighbourhood_analysis.py:116`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_11_neighbourhood_analysis.py#L116) `compute_nodes_pop_intersect_density()`, [`process/subprocesses/_walkability_variants.py:275`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_walkability_variants.py#L275) `compute_variants()`, [`process/subprocesses/_walkability_variants.py:270`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_walkability_variants.py#L270) `percentile_rank()`, [`process/subprocesses/_walkability_variants.py:261`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_walkability_variants.py#L261) `rescale()` ([`MX_Mexicali_2025_ULI.yml:909`](../data/MX_Mexicali_2025_ULI.yml#L909)). The bounds each heat measure was re-scaled between are recorded in the comment of the `sample_points_walkability` table.
 
 <a id="r10"></a>
 ## R10. Transforms: soft thresholds and stepped ladders
 
-**Theory.** A distance enters the index through a transform, so that being nearer counts, but less so far past a threshold:
+**Theory.** A distance enters the index through a transform, so that being nearer counts, but less and less once past a threshold. Most distances use a *soft threshold*; a few use a published *stepped ladder*.
 
-```text
-soft threshold:  s(d) = 1 / (1 + exp( k · (d − t) / t )),   k = 5
-                 s(0) ≈ 0.993,  s(t) = 0.5,  s(2t) ≈ 0.007;  missing d → 0
-stepped ladder:  s(d) = score of the first step with d ≤ distance;  beyond or missing → beyond score
+```python
+# The threshold is the distance at which access counts for half, for example 300 m.
+threshold = 300
+
+# The steepness (k in the configuration) sets how sharply access falls around the threshold; the higher it is, the closer to a yes-or-no cut-off.
+steepness = 5
+
+# A point with no destination found within the distance searched scores 0.
+if point_distance is None:
+    access_score = 0
+
+# Otherwise the score follows an S-shaped (logistic) curve: about 1 beside the destination, 0.5 at the threshold, near 0 at twice the threshold.
+else:
+    access_score = 1 / (1 + math.exp(steepness * (point_distance - threshold) / threshold))
+
+
+# A stepped ladder scores a distance by the first step it lies within; anything further, or not found, takes the 'beyond' score.
+def stepped_score(point_distance, steps, beyond):
+    for step_distance, step_score in steps:     # steps: [[metres, score], ...], nearest first
+        if point_distance is not None and point_distance <= step_distance:
+            return step_score
+    return beyond
 ```
 
-For example, with a 300 m threshold, 150 m scores 0.92, 300 m scores 0.50 and 450 m scores 0.08. GHSCI warns if the censoring distance is below `2t`. That is why distances are searched to 1,500 m (five times 300 m) and police stations to 45 km.
+For example, with a 300 m threshold, 150 m scores 0.92, 300 m scores 0.50 and 450 m scores 0.08; beside the destination the score is 0.993, and at 600 m 0.007. A soft threshold therefore needs distances searched to at least twice the threshold, and GHSCI warns if they were not. That is why walking distances are searched to 1,500 m (five times 300 m) and police stations to 45 km.
 
 **Practice.** [`process/subprocesses/_composite_index.py:1590`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1590) `soft_threshold()`, [`process/subprocesses/_composite_index.py:474`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L474) `stepped_score()`, [`process/subprocesses/_composite_index.py:1637`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1637) `prepare()`. Each indicator's `transform` is in [`MX_Mexicali_2025_ULI.yml:1019`](../data/MX_Mexicali_2025_ULI.yml#L1019).
 
 <a id="r11"></a>
-## R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)
+## R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)
 
-**Theory.** Each prepared indicator `x` (transformed where it has a transform) is re-scaled against goalposts:
+**Theory.** Indicators come in different units (an access score from 0 to 1, a percentage, a distance in metres). Before they can be combined, each is put on a common scale of *scores*, measured against two fixed values called *goalposts*: a floor (for example, no school within reach) and a target (one at the door). The goalposts are set for each indicator in the configuration, not taken from Mexicali's own values, so that Mexicali, Condesa and every area are scored on one scale, with no reference region. Each indicator's value at a sample point is used after its transform (R10), where it has one.
 
-```text
-r = 100 ± 60 · (x − Ref) / (Max − Min)        + where higher is better, − where lower is better
-Ref = mean of x over all sample points of the study region
-Min, Max = Ref ∓ (sup − inf) / 2              inf, sup = observed minimum and maximum
+```python
+# Each indicator has a low and a high goalpost, set in the configuration: 0 and 1 for an access score, for example.
+low_goalpost, high_goalpost = goalposts[indicator]
+
+# Hold the value within its goalposts: beyond the target earns nothing more, and below the floor costs nothing more.
+value = min(max(value, low_goalpost), high_goalpost)
+
+# Where higher is better, the score runs from 70 at the low goalpost to 130 at the high one.
+score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+
+# Where lower is better (the length of major road within 300 m, say), the scale is reversed: 130 at the low goalpost, 70 at the high one.
+score = 130 - 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
 ```
 
-So `Max − Min` is the observed range, and each indicator's scores span 60 points, with the study region average at 100.
+Every indicator therefore scores exactly 70 to 130, with the midpoint of its goalposts (its *reference*) at 100. This is the scale Mazziotta and Pareto calculate on, because the aggregation that follows divides by the mean, which must stay well away from 0. The scores are reported on 0–100 (R12), where 0 is the floor and 100 the target.
 
-- They span exactly 70–130 only where the average lies midway between the observed minimum and maximum.
-- A skewed indicator's span is off-centre. Public transport within 300 m averages 0.06 on a 0–0.99 range, so its scores run from 96 to 156.
+**The goalposts** ([`MX_Mexicali_2025_ULI.yml:1019`](../data/MX_Mexicali_2025_ULI.yml#L1019); [Appendix C](C_goalposts.md)) are provisional, pending the team's confirmation:
 
-This reference-centred form is the one Mazziotta and Pareto give for scoring relative to a reference value. In their basic AMPI, `Ref` is instead the midpoint of fixed goalposts, `r = 70 + 60·(x − Min)/(Max − Min)`, so every indicator spans exactly 70–130 ([R15](#r15)).
+| Indicators | Low → high goalpost | Basis |
+|---|---|---|
+| Access within a threshold (soft access scores, R10), access or distance-from within a band (R3), diversity (R4) | 0 → 1 | none within reach → at the door; no kinds present → all of them |
+| Natural blue space | 60 → 100 | the project's stepped ladder (R10) |
+| GUHVI heat exposure, sensitivity and adaptive capability | 0 → 100 | the sub-index's own scale |
+| Vegetation (NDVI) | 0 → 0.3 | judgement: bare or sealed → moderate vegetation, a reachable target for an arid city |
+| Major road within 300 m (lower is better) | 0 → 4 km | judgement: none → about the study region's 95th percentile |
+| Block perimeter (lower is better) | 400 m → 2 km | judgement: a 100 m block → a superblock |
+| Walkability in heat (a rank, R9) | 0 → 1 | the rank's own scale |
 
-An indicator with configured goalposts uses those. The GUHVI sub-indices have goalposts of 0 and 100, but their `Ref` is still the study region average.
+Two indicators are still relative to Mexicali by construction: the GUHVI sub-indices, which are scaled between the city's lowest and highest values, and walkability, a rank within the city. The variant `uli_plain` (R12) adds two goalposts: walkability, a sum of three standard scores, from −6 to 6 (two standard deviations either side on each), and daytime thermal comfort from 30 to 50 °C (lower is better), the bounds walkability's heat attenuation uses.
 
-The 2019 ULI compressed outliers to within 3 SD of the mean (Higgs et al. 2019), because z-scores have no bounds. That is not done here: the AMPI's min–max goalposts already fix every indicator's span at 60 points (`outliers: none`). An indicator that does not vary is dropped with a warning. Polarity is configured, or inferred from the variable's name.
+**The parameters file** records each indicator's goalposts as `min` and `max` and its reference (`reference`, their midpoint), with the lowest and highest values observed at the sample points (`inf`, `sup`) for comparison. The index's settings are `scale: '0-100'`, which implies `reference: midpoint` and `clip: true` (holding values within the goalposts).
 
-**Practice.** [`process/subprocesses/_composite_index.py:1735`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1735) `resolve_parameters()`, [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`, [`process/subprocesses/_composite_index.py:285`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L285) `infer_polarity()`. The goalposts used are written to `MX_Mexicali_2025_ULI_composite_<index>_parameters.yml`, published with this manual ([`data/`](../data/)) and tabulated in [Appendix C](C_goalposts.md). Each indicator's skewness, kurtosis and tied share are recorded there too (`distribution`).
+**Earlier scores.** Until 1 December 2026 the index was relative: each indicator scored 100 at the study region average and moved 60 points across the range of values observed in Mexicali, and scores were reported as points above or below that average. Those scores placed each area within Mexicali; the fixed goalposts place every area against the same targets, so that a score means the same in any place or year. Areas keep almost the same order: in the September results the rank correlation between the two is 0.99 for manzanas and lots.
+
+**Outliers.** The 2019 ULI held extreme values to within 3 standard deviations of the mean (Higgs et al. 2019), because standard scores (R9) have no bounds. That is not needed here: holding values within the goalposts bounds every score (`outliers: none`).
+
+An indicator that does not vary is dropped with a warning. Whether higher or lower is better (its *polarity*) is configured, or inferred from the variable's name.
+
+**Practice.** [`process/subprocesses/_composite_index.py:1735`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1735) `resolve_parameters()`, [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`, [`process/subprocesses/_composite_index.py:285`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L285) `infer_polarity()`. The goalposts used are written to `MX_Mexicali_2025_ULI_composite_<index>_parameters.yml`, published with this manual ([`data/`](../data/)) and tabulated in [Appendix C](C_goalposts.md), with their basis in [`data/uli_100_goalposts_proposed.csv`](../data/uli_100_goalposts_proposed.csv). Each indicator's skewness, kurtosis and tied share are recorded there too (`distribution`).
 
 <a id="r12"></a>
 ## R12. Aggregation: domains, shared indicators and the index
@@ -164,27 +262,83 @@ The 2019 ULI compressed outliers to within 3 SD of the mean (Higgs et al. 2019),
 | | Higgs et al. (2019) | Mazziotta & Pareto (2022) | This index |
 |---|---|---|---|
 | Structure | 7 indicators, one flat set | any | indicators → 6 domains → index, the same formula at each level |
-| Formula | `z̄ − s²/z̄` | `M − S·cv`, with M and S weighted | `M − S·cv`, with M and S weighted |
+| Formula | mean − variance ÷ mean, of standard scores | mean − spread × coefficient of variation, both weighted | the same as Mazziotta & Pareto |
 | **Weight** | none (all equal) | a weight per component | **1 for every indicator and every domain**: equal weights reproduce the 2019 formula exactly |
-| **Share** | – | – | ours, not in either source: an indicator the variable sheet places in `k` domains counts `1/k` in each (½ in two, ⅓ in three) |
+| **Share** | – | – | ours, not in either source: an indicator the variable sheet places in several domains counts ½ in each of two, ⅓ in each of three |
 | **Effective weight** | – | – | a consequence, not a setting: the share of the index's mean level each indicator ends up with |
 
-In the formulas, each indicator weighs `weight × share` in a domain. That is 1 for an indicator in one domain, and `1/k` for one shared by `k`, so that in all it counts no more than an indicator in a single domain:
+Three statistical terms are needed:
 
-```text
-w_i = weight_i · share_{i,d} / Σ_j weight_j · share_{j,d}       (over indicators with a value)
-M   = Σ w_i r_i        S = √( Σ w_i (r_i − M)² )        cv = S / M
-domain = M − S · cv                       (penalty S·cv: imbalance lowers the score)
-index  = the same over the six scored domains, each weight W_d = 1
-reported score = score − 100              (centre: 0; the penalty is reported as is)
+- The **mean score** is the weighted average of the scores being combined.
+- The **spread** is their weighted standard deviation: how far, typically, the scores lie from their mean (R9).
+- The **coefficient of variation** is the spread as a proportion of the mean, so 0.1 means scores typically differ from their mean by a tenth of it.
+
+```python
+# The Mazziotta–Pareto formula combines scores into one, with each score counting by its weight.
+def mazziotta_pareto(scores, weights):
+
+    # Rescale the weights to add up to 1, so that the mean below is a weighted average.
+    total_weight = sum(weights[name] for name in scores)
+    relative_weight = {name: weights[name] / total_weight for name in scores}
+
+    # The mean score is the weighted average of the scores.
+    mean_score = sum(relative_weight[name] * scores[name] for name in scores)
+
+    # The spread is the weighted standard deviation of the scores around that mean.
+    spread = math.sqrt(sum(relative_weight[name] * (scores[name] - mean_score) ** 2
+                           for name in scores))
+
+    # The coefficient of variation is the spread as a proportion of the mean.
+    coefficient_of_variation = spread / mean_score
+
+    # The penalty for imbalance grows with the square of the spread, so very unequal scores lose much more.
+    penalty = spread * coefficient_of_variation
+
+    # The combined score is the mean less the penalty.
+    return mean_score - penalty
+
+
+# In a domain, each indicator counts by its weight (1) times its share (1, or ½ or ⅓ if it is counted in two or three domains).
+domain_score = {
+    domain: mazziotta_pareto(
+        {i: indicator_score[i] for i in members[domain]},
+        {i: weight[i] * share[i][domain] for i in members[domain]})
+    for domain in scored_domains}
+
+# The index combines the six scored domains the same way, each with a domain weight of 1.
+index_score = mazziotta_pareto(domain_score, {domain: 1 for domain in scored_domains})
+
+# Every score (indicator, domain and index) is reported on 0–100, where 70 becomes 0 and 130 becomes 100.
+reported_score = (index_score - 70) / 0.6
+
+# The penalty is rescaled the same way, so that the reported score is still the reported mean less the reported penalty.
+reported_penalty = penalty / 0.6
 ```
 
-The penalty divides by the mean, which is why scores are calculated at 100 and reported less 100. A point is scored only where all of a domain's indicators and all domains have a value (`min_valid`: all).
+The weight × share of an indicator is 1 in a single domain, and ½ in each of two, so that in all a shared indicator counts no more than an indicator in a single domain. A point is scored only where all of a domain's indicators and all domains have a value (`min_valid`: all).
+
+**Calculating on 0–100 directly.** The reporting step relabels the 70–130 scale and changes nothing else. The same result can be had straight from 0–100 scores, given their weighted mean and spread:
+
+```python
+# The penalty on 0–100 is the 70–130 penalty, relabelled to the 0–100 scale.
+penalty = 0.6 * spread ** 2 / (70 + 0.6 * mean_score)
+
+# The score is the mean less that penalty.
+score_0_100 = mean_score - penalty
+```
+
+- **Do not use the 70–130 formula, mean − spread² ÷ mean, directly on 0–100 scores.** It is not the same calculation, and for low scores its penalty becomes enormous.
+- **Bounds.** With values held within the goalposts the score stays within 0–100, because the squared spread can be at most mean × (100 − mean). It is 100 only when every input is 100, and 0 only when every input is 0. It equals the mean when the inputs are balanced (no spread).
 
 The domains count equally, so an indicator in a domain with few members counts for more in the index than one in a crowded domain. An indicator's **effective weight** is its share of the index's mean level:
 
-```text
-e_i = Σ_d (W_d / Σ W) · (weight_i · share_{i,d} / Σ_j weight_j · share_{j,d})
+```python
+# An indicator's effective weight adds up, over each domain it is in, its relative weight there times that domain's relative weight in the index.
+effective_weight[i] = sum(
+    (domain_weight[domain] / sum(domain_weight.values()))
+    * (weight[i] * share[i][domain]
+       / sum(weight[j] * share[j][domain] for j in members[domain]))
+    for domain in domains_of[i])
 ```
 
 For Mexicali these range from 1.7% to 6.2%. Effective weights describe the mean level only: the penalty depends on the values.
@@ -193,7 +347,7 @@ For Mexicali these range from 1.7% to 6.2%. Effective weights describe the mean 
 
 **Practice.** [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`, [`process/subprocesses/_composite_index.py:891`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L891) `share_of()`, [`process/subprocesses/_composite_index.py:1165`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1165) `effective_weights()`; in the dashboard, `ampi()` in `dashboard/js/uli.js`.
 
-**Variants.** `uli_plain` replaces attenuated walkability with walkability alone and activates thermal comfort as an ambient environment indicator, against its own goalposts ([`process/subprocesses/_composite_index.py:965`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L965) `expand_variants()`).
+**Variants.** `uli_plain` replaces attenuated walkability with walkability alone and activates thermal comfort as an ambient environment indicator, with the goalposts given in R11 ([`process/subprocesses/_composite_index.py:965`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L965) `expand_variants()`).
 
 <a id="r13"></a>
 ## R13. From sample points to areas
@@ -213,34 +367,49 @@ Access columns (`pct_*`) are multiplied by 100 on aggregation.
 **Practice.** [`process/subprocesses/_12_aggregation.py:1047`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_12_aggregation.py#L1047) `_propagate_sample_point_columns()`, [`process/subprocesses/_12_aggregation.py:666`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_12_aggregation.py#L666) `custom_aggregation()`, [`process/subprocesses/_12_aggregation.py:951`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_12_aggregation.py#L951) `_custom_area_query()`, [`process/subprocesses/_composite_index.py:2256`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2256) `propagate()`. The aggregation plans are recorded in the database's `aggregation_plans` table.
 
 <a id="r14"></a>
-## R14. Frozen goalposts and recalculating a scenario
+## R14. Fixed goalposts and recalculating a scenario
 
-The goalposts make scores comparable: a scenario scored against the baseline's goalposts is on the same scale, and its scores may move beyond 70–130 if it improves on the best observed. To recalculate a sample point after a change, for example a new park, a shaded street or a new school:
+Because the goalposts are fixed (R11), every score is on the same scale: a scenario scored against them can be compared directly with the baseline, and a change in one place moves no other place's score. To recalculate a sample point after a change, for example a new park, a shaded street or a new school:
 
 ```python
-params = yaml.safe_load(open('MX_Mexicali_2025_ULI_composite_uli_parameters.yml'))
+# Read the goalposts, polarities, weights and shares from the parameters file.
+parameters = yaml.safe_load(open('MX_Mexicali_2025_ULI_composite_uli_parameters.yml'))
+indicators = parameters['indicators']
 
-def indicator_score(i, raw):                    # raw: the point's measured value
-    spec = params['indicators'][i]
-    x = transform(spec['transform'], raw)        # R10: soft threshold, steps, or as is
-    sign = 1 if spec['polarity'] == 'positive' else -1
-    return 100 + sign * 60 * (x - spec['reference']) / (spec['max'] - spec['min'])
 
-def mpi(scores, weights):                        # R12
-    w = {i: weights[i] / sum(weights[j] for j in scores) for i in scores}
-    M = sum(w[i] * scores[i] for i in scores)
-    S = (sum(w[i] * (scores[i] - M) ** 2 for i in scores)) ** 0.5
-    return M - S * S / M
+# Score one indicator from the point's newly measured value, against its goalposts (R10, R11), on the 70–130 scale.
+def indicator_score(indicator, measured_value):
+    settings = indicators[indicator]
 
-r = {i: indicator_score(i, raw[i]) for i in params['indicators']}
-domains = {d: mpi({i: r[i] for i in r if d in params['indicators'][i]['domains']},
-                  {i: params['indicators'][i]['weight'] * params['indicators'][i]['domains'][d]
-                   for i in r if d in params['indicators'][i]['domains']})
-           for d in params['domains']}
-uli = mpi(domains, params['domains']) - 100     # report as points from the average
+    # Apply the indicator's transform (R10): a soft threshold, a stepped ladder, or none.
+    value = transform(settings['transform'], measured_value)
+
+    # Hold the value within the goalposts.
+    value = min(max(value, settings['min']), settings['max'])
+
+    # Place it between the goalposts, from 70 to 130, reversed where lower is better.
+    position = 60 * (value - settings['min']) / (settings['max'] - settings['min'])
+    return 70 + position if settings['polarity'] == 'positive' else 130 - position
+
+
+# Score every indicator at the point.
+scores = {i: indicator_score(i, measured[i]) for i in indicators}
+
+# Combine each domain's indicators by R12, each counting by its weight times its share of that domain.
+domain_score = {
+    domain: mazziotta_pareto(
+        {i: scores[i] for i in indicators if domain in indicators[i]['domains']},
+        {i: indicators[i]['weight'] * indicators[i]['domains'][domain]
+         for i in indicators if domain in indicators[i]['domains']})
+    for domain in parameters['domains']}
+
+# Combine the domains by R12 with their weights, and report on 0–100.
+uli = (mazziotta_pareto(domain_score, parameters['domains']) - 70) / 0.6
 ```
 
-Then average to areas as in R13. A useful check of a re-implementation: re-scoring the baseline's measured values against these goalposts should reproduce the published `sp_index_uli` (this manual has not run that check, which needs the sample point tables in the database). GHSCI does this with `r.composite_index(goalposts=…)` ([`process/subprocesses/_composite_index.py:1948`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1948) `load_goalposts()`).
+`mazziotta_pareto()` is the function given in [R12](#r12); `transform()` applies the soft threshold or stepped ladder of [R10](#r10).
+
+Then average to areas as in R13. A useful check of a re-implementation: re-scoring the baseline's measured values against these goalposts should reproduce the published `sp_index_uli` (this manual has not run that check, which needs the sample point tables in the database). GHSCI does this with `r.composite_index()`. Passing a parameters file as `goalposts=` holds the goalposts as they were recorded, even if the configuration later changes them ([`process/subprocesses/_composite_index.py:1948`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1948) `load_goalposts()`). Changing the goalposts changes every score, so once the team has confirmed them they should be published and then kept.
 
 What changes when:
 
@@ -249,56 +418,50 @@ What changes when:
 - **Streets or crossings:** the network, hence every distance near the change (R2), intersection density (R9) and, for cycling, LTS (R6).
 - **New residents:** population density (R9) and population weights in areas (R13).
 
-For recalculating small areas with user weights, as an interactive planning tool needs, and on a 0–100 scale, see [R15](#r15).
+For recalculating small areas with user weights, as an interactive planning tool needs, see [R15](#r15).
 
 <a id="r15"></a>
-## R15. Recalculating with user weights on a 0–100 scale (proposed)
+## R15. Recalculating small areas with user weights
 
-*A proposal for the Reimagina Urbano tool, not yet the published index. The published index remains R11–R14. The goalposts below await the team's confirmation. A note for the funders sets out the reasoning: [`docs/notes/uli_0_100_scale_and_weights_en.md`](../../notes/uli_0_100_scale_and_weights_en.md).*
+*For the Reimagina Urbano tool, which recalculates manzanas and lots with weights the user chooses. The goalposts (R11) are provisional until the team confirms them. A note for the funders sets out the reasoning for the 0–100 scale: [`docs/notes/uli_0_100_scale_and_weights_en.md`](../../notes/uli_0_100_scale_and_weights_en.md).*
 
-**Theory.** The published scores are relative: 0 is the study region average. To place Mexicali, Condesa and every manzana or lot on one scale, without a reference region, each indicator is scored against **fixed goalposts**. Its `Min` is a floor (for example, no school within reach) and its `Max` a target (one at the door). This is Mazziotta and Pareto's basic AMPI, so the aggregation is unchanged; only the goalposts and the reported scale differ.
+**Theory.** The published index scores sample points and averages them to areas (R11–R13). A planning tool instead needs to rescore a manzana or lot quickly, from that area's averages, with the user's own domain weights. Because the goalposts are fixed, it can: the steps are those of R11 and R12, with two differences, marked below. Here `value` is an area's average value of an indicator.
 
-```text
-1. indicator   x  = clip(x, Min, Max)
-               r  = 70 + 60 · (x − Min)/(Max − Min)      higher is better
-               r  = 130 − 60 · (x − Min)/(Max − Min)     lower is better
-2. domain      R12 on r, with weight × share fixed
-3. index       R12 over the domain scores, with the user's domain weights W_d (default 1)
-4. report      s  = (r − 70) / 0.6                       0–100, for indicators, domains and index
+```python
+# Step 1 (R11). Hold the area's average value within the goalposts, and score it from 70 to 130 (reversed where lower is better).
+value = min(max(value, low_goalpost), high_goalpost)
+score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+
+# Step 2 (R12). Combine each domain's indicator scores, each counting by its weight times its share.
+domain_score = mazziotta_pareto(indicator_scores_in_domain, weight_times_share)
+
+# Step 3 (R12, with the first difference). Combine the domain scores with the user's domain weights, 1 unless the user changes them.
+index_score = mazziotta_pareto(domain_score, user_domain_weight)
+
+# Step 4 (R12). Report every score on 0–100, where 70 becomes 0 and 130 becomes 100.
+reported_score = (score - 70) / 0.6
 ```
 
-Step 4 is a linear relabelling of the 70–130 scale. Equivalently, from 0–100 scores with weighted mean `M` and standard deviation `S`:
-
-```text
-score = M − 0.6 · S² / (70 + 0.6 · M)
-```
-
-- **Do not use `M − S²/M` on 0–100.** It is not the same formula, and for low scores the penalty becomes enormous.
-- **Bounds.** With inputs capped at the goalposts the score stays within 0–100, since `S² ≤ M(100 − M)`. It is 100 only when every input is 100, and 0 only when every input is 0. It equals the mean when the inputs are balanced.
+The second difference is that the area is scored from its averages (the *index of averages*), where the published score averages its sample points' indices (R13).
 
 **User weights** apply to the six domains only, as the AARP Livability Index's sliders apply to its categories:
 
 - Only their ratios matter, and 0 removes a domain.
-- They enter both the mean and the standard deviation, so a down-weighted weak domain also adds less to the penalty (Mazziotta & Pareto 2022).
+- They enter both the mean and the spread, so a down-weighted weak domain also adds less to the penalty (Mazziotta & Pareto 2022).
 - Indicator weights stay at 1 × share, so that the index keeps its meaning while users express their priorities.
-- The default, equal domains, is the index; a weighted result is the user's own view.
+- The default, equal domains, is the published index; a weighted result is the user's own view.
 
 **Small areas and regions.**
 
-- **A small area** (manzana or lot) is scored from the averages of its indicators *as scored*. For example, use the average soft-threshold access to a school ([R10](#r10)), not the average distance to one. `r` is linear in `x`, so these averages give exactly the area's average indicator score.
+- **A small area** (manzana or lot) is scored from the averages of its indicators *as scored*. For example, use the average soft-threshold access to a school ([R10](#r10)), not the average distance to one. Step 1 is a straight-line function of the value within the goalposts, so these averages give exactly the area's average indicator score.
 - **A larger area** (AGEB, subdivision, Condesa, Mexicali) is the population-weighted mean of its small areas' scores ([R13](#r13)).
 - **Why not score a whole region's averages directly?** Averaging over a large area evens out imbalances before the penalty sees them. In the September results that flatters Mexicali by 4.3 points and Condesa by 1.9.
 - **A scenario** changes an area's averages and repeats steps 1–4. The goalposts are fixed, so no other area moves, and the baseline is scored the same way.
-
-**Proposed goalposts** ([`data/uli_100_goalposts_proposed.csv`](../data/uli_100_goalposts_proposed.csv)):
-
-- Access scores, diversity shares and access shares run 0 → 1, natural blue space 60 → 100 (its ladder), and the GUHVI sub-indices 0 → 100.
-- Three goalposts are set by judgement: NDVI 0 → 0.3; major road within 300 m, 4 km → 0 (lower is better); block perimeter 2 km → 400 m (lower is better). Varying each moves the study region's score by at most 1.2 points.
-- Two indicators are still relative by construction: the GUHVI sub-indices, which are scaled between the city's minimum and maximum, and walkability, a rank within Mexicali.
+- **Sensitivity.** Varying each of the three goalposts set by judgement (R11) moves the study region's score by at most 1.2 points; doubling or removing one domain's weight moves it by up to about 4.
 
 **Worked example: a median manzana** (`0200200010184042`; equal domain weights). Safety and protection, from its indicators:
 
-| Indicator | `x` (area average) | Min → Max | Polarity | Score (0–100) | Share |
+| Indicator | Area average | Low → high goalpost | Better when | Score (0–100) | Share |
 |---|---|---|---|---|---|
 | Major road within 300 m | 1,983 m | 0 → 4,000 | lower | 50.4 | ½ |
 | Block perimeter | 547 m | 400 → 2,000 | lower | 90.8 | ⅓ |
@@ -306,9 +469,9 @@ score = M − 0.6 · S² / (70 + 0.6 · M)
 | Fire station within 3 km (soft) | 0.961 | 0 → 1 | higher | 96.1 | ⅓ |
 | Low-stress cycling to food within 1.5 km (soft) | 0.940 | 0 → 1 | higher | 94.0 | ⅓ |
 
-Weights ∝ shares, so `M = 81.3`, `S = 19.0`, penalty `0.6·19.0²/(70 + 0.6·81.3) = 1.8`, and the domain scores **79.5**. The index, from the six domains:
+Every weight is 1, so each indicator counts by its share. The mean score is 81.3 and the spread (weighted standard deviation) 19.0, so the penalty is 0.6 × 19.0² ÷ (70 + 0.6 × 81.3) = 1.8, and the domain scores **79.5**. The index, from the six domains:
 
-| Domain | M | S | Penalty | Score |
+| Domain | Mean score | Spread | Penalty | Score |
 |---|---|---|---|---|
 | Ambient environment | 23.8 | 18.5 | 2.4 | 21.4 |
 | Built environment | 49.6 | 38.6 | 9.0 | 40.6 |
@@ -319,36 +482,65 @@ Weights ∝ shares, so `M = 81.3`, `S = 19.0`, penalty `0.6·19.0²/(70 + 0.6·8
 | **Index** (equal weights) | 43.0 | 18.0 | 2.0 | **41.0** |
 | **Index** (safety × 2) | 48.2 | 21.0 | 2.7 | **45.6** |
 
-On the published relative scale, this manzana scores +1.0.
+On the earlier relative scale (R11), this manzana scored +1.0: one point above the study region average.
 
 **A reference implementation:**
 
 ```python
-def indicator_score(x, lo, hi, polarity):           # step 1, 0-100
-    x = min(max(x, lo), hi)
-    s = 100 * (x - lo) / (hi - lo)
-    return s if polarity == 'positive' else 100 - s
+# Step 1: score one indicator on 0–100 from an area's average value and the indicator's two goalposts.
+def indicator_score(value, low_goalpost, high_goalpost, polarity):
 
-def mpi_100(scores, weights):                         # steps 2-4 on 0-100
-    total = sum(w for w in weights.values() if w > 0)
-    w = {k: v / total for k, v in weights.items() if v > 0}
-    M = sum(w[k] * scores[k] for k in w)
-    S2 = sum(w[k] * (scores[k] - M) ** 2 for k in w)
-    return M - 0.6 * S2 / (70 + 0.6 * M)
+    # Hold the value within the goalposts.
+    value = min(max(value, low_goalpost), high_goalpost)
 
-def uli_100(x, goalposts, params, domain_weights=None):
-    """x: {indicator: area average}; goalposts: {indicator: (min, max)};
-    params: the parameters file (polarity, and shares under 'domains')."""
-    ind = params['indicators']
-    s = {i: indicator_score(x[i], *goalposts[i], ind[i]['polarity']) for i in ind}
-    domains = {
-        d: mpi_100({i: s[i] for i in ind if d in ind[i]['domains']},
-                   {i: ind[i]['weight'] * ind[i]['domains'][d]
-                    for i in ind if d in ind[i]['domains']})
-        for d in params['domains']
-    }
-    weights = {d: (domain_weights or {}).get(d, 1.0) for d in domains}
-    return mpi_100(domains, weights), domains
+    # Place it between the goalposts, 0 at the low one and 100 at the high one.
+    score = 100 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+
+    # Where lower is better, reverse the scale.
+    return score if polarity == 'positive' else 100 - score
+
+
+# Steps 2 to 4: combine 0–100 scores by the Mazziotta–Pareto formula, relabelled to 0–100.
+def mazziotta_pareto_100(scores, weights):
+
+    # Leave out anything weighted 0, and rescale the other weights to add up to 1.
+    total_weight = sum(weight for weight in weights.values() if weight > 0)
+    relative_weight = {name: weight / total_weight
+                       for name, weight in weights.items() if weight > 0}
+
+    # The mean score is the weighted average of the scores.
+    mean_score = sum(relative_weight[name] * scores[name] for name in relative_weight)
+
+    # The squared spread is the weighted average squared distance of the scores from their mean.
+    spread_squared = sum(relative_weight[name] * (scores[name] - mean_score) ** 2
+                         for name in relative_weight)
+
+    # The score is the mean less the penalty for imbalance.
+    return mean_score - 0.6 * spread_squared / (70 + 0.6 * mean_score)
+
+
+# The whole index for one area, with optional user weights for the domains.
+def uli_100(area_average, goalposts, parameters, domain_weights=None):
+    """area_average: {indicator: the area's average value};
+    goalposts: {indicator: (low goalpost, high goalpost)};
+    parameters: the parameters file (polarity, and shares under 'domains')."""
+    indicators = parameters['indicators']
+
+    # Score every indicator.
+    scores = {i: indicator_score(area_average[i], *goalposts[i], indicators[i]['polarity'])
+              for i in indicators}
+
+    # Combine each domain's indicators, each counting by its weight times its share of that domain.
+    domain_score = {
+        domain: mazziotta_pareto_100(
+            {i: scores[i] for i in indicators if domain in indicators[i]['domains']},
+            {i: indicators[i]['weight'] * indicators[i]['domains'][domain]
+             for i in indicators if domain in indicators[i]['domains']})
+        for domain in parameters['domains']}
+
+    # Combine the domains with the user's weights, 1 for any domain not given one.
+    weights = {domain: (domain_weights or {}).get(domain, 1.0) for domain in domain_score}
+    return mazziotta_pareto_100(domain_score, weights), domain_score
 ```
 
 **Checking an implementation.** [`data/uli_100_test_vectors.csv`](../data/uli_100_test_vectors.csv) holds eight areas: Mexicali, Condesa, and the 10th, 50th and 90th percentile manzanas and Condesa lots. For each it gives:
@@ -357,6 +549,6 @@ def uli_100(x, goalposts, params, domain_weights=None):
 - each domain's score (`<domain>_100`) and the index (`uli_100`);
 - the index with each domain doubled (`_x2`) and removed (`_off`).
 
-An implementation should reproduce them to rounding. The two region rows score each region's own averages, to check the formula. The reported scores for Mexicali and Condesa are the population-weighted means of their small areas: 41.6 and 19.7 in the September results.
+An implementation should reproduce them to rounding. The two region rows score each region's own averages, to check the formula. Recalculated this way from the September results, Mexicali and Condesa, as the population-weighted means of their small areas, score 41.6 and 19.7. The published scores, averaged from sample points (R13), may differ a little.
 
-**Practice.** The prototype [`build/manual/scale_0_100.py`](../../../build/manual/scale_0_100.py) recovers each area's averages from its published scores (exact on the 100 m grid), and re-scores them as above. It reproduces the dashboard's `ampi()` to six decimals. GHSCI scores the index this way at sample points when a composite index sets `scale: '0-100'`, which implies `reference: midpoint` and `clip: true`, and gives every indicator `goalposts`: [`process/subprocesses/_composite_index.py:1735`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1735) `resolve_parameters()`, [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`. Scored this way, the eight test areas match the test vectors to within 0.00003 (`build/_work/scale_0_100/check_ghsci_scale.py`). The Mexicali configuration has no such index yet: it awaits confirmation of the goalposts.
+**Practice.** In the dashboard, `ampi()` in `dashboard/js/uli.js`. The prototype [`build/manual/scale_0_100.py`](../../../build/manual/scale_0_100.py) recovers each area's averages from its published September scores (exact on the 100 m grid), and re-scores them as above; it reproduces the dashboard's `ampi()` to six decimals. GHSCI scores the published index at sample points in the same way, since the configuration sets `scale: '0-100'` and gives every indicator `goalposts` (R11): [`process/subprocesses/_composite_index.py:1735`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1735) `resolve_parameters()`, [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`. Scored by GHSCI, the eight test areas match the test vectors to within 0.00003 (`build/_work/scale_0_100/check_ghsci_scale.py`).

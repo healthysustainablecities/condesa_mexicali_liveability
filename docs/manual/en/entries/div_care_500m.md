@@ -48,18 +48,20 @@
 
 ## Method: theory
 
-1. For each of the `k = 3` sub-types of the set "care" (`childcare`, `residential_care`, `social_assistance`), the number of distinct destinations reachable within 500 m along the pedestrian network, `c_g` (R4).
-2. Normalised Shannon entropy: `p_g = c_g / Σc`, `H = −Σ p_g·ln p_g / ln k`, from 0 (one sub-type or none) to 1 (every sub-type equally). `k` is the number of configured sub-types, not the number present.
-3. AMPI normalisation (R11), aggregation (R12) and areas (R13).
+1. For each of the 3 sub-types of the set "care" (`childcare`, `residential_care`, `social_assistance`), the number of distinct destinations reachable within 500 m along the pedestrian network (R4).
+2. Each sub-type's proportion is its count divided by the total over all sub-types.
+3. Diversity, the normalised Shannon entropy, which measures how evenly what is reachable spreads across the sub-types: `diversity = −sum(proportion × ln proportion) / ln(3)`, from 0 (one sub-type or none) to 1 (every sub-type equally). It divides by the number of sub-types configured (3), not the number present.
+4. AMPI normalisation (R11), aggregation (R12) and areas (R13).
 
 ## Method: practice
 
-**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R4. Diversity of what is reachable](../03_recipes.md#r4), [R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14)
+**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R4. Diversity of what is reachable](../03_recipes.md#r4), [R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14)
 
-**Configuration** ([`MX_Mexicali_2025_ULI.yml:1602`](../../data/MX_Mexicali_2025_ULI.yml#L1602)):
+**Configuration** ([`MX_Mexicali_2025_ULI.yml:1632`](../../data/MX_Mexicali_2025_ULI.yml#L1632)):
 
 ```yaml
 - variable: sp_walk_diversity_care_500m
+  goalposts: {min: 0, max: 1}
   name: div_care_500m
   domains: [social_infrastructure]
   group: {es: 'Acceso a salud, educación y cuidados', en: 'Health, education and care access'}
@@ -80,16 +82,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Sample point variable | Transform | Goalposts (scale scored) | inf – sup | skew / kurt. / tied | Flags |
+|  | Sample point variable | Transform | Goalposts (scale scored) | observed range | skew / kurt. / tied | Flags |
 |---|---|---|---|---|---|---|
-| `uli` | sp_walk_diversity_care_500m | as measured | −0.440 · 0.060 · 0.560 | 0.000 – 1.000 | 2.91 / 7.16 / 89.8% | skewed |
-| `uli_plain` | sp_walk_diversity_care_500m | as measured | −0.440 · 0.060 · 0.560 | 0.000 – 1.000 | 2.91 / 7.16 / 89.8% | skewed |
+| `uli` | sp_walk_diversity_care_500m | as measured | 0.000 · 0.500 · 1.000 | 0.000 – 1.000 | 2.91 / 7.16 / 89.8% | skewed |
+| `uli_plain` | sp_walk_diversity_care_500m | as measured | 0.000 · 0.500 · 1.000 | 0.000 – 1.000 | 2.91 / 7.16 / 89.8% | skewed |
+
+*Goalposts: min · reference (their midpoint, which scores 50) · max (R11). Observed range: the lowest and highest values over the sample points (`inf`, `sup`), for comparison. Skewness measures how lopsided the values are (0 when symmetrical); kurtosis, how common extreme values are (0 for a bell curve); and tied, the share of points sharing the most common value. Flags: `skewed` where skewness is above 2 or below −2 and kurtosis above 3.5; `tied` where at least 90% of points share one value. The steepness sets how sharply soft access falls around the threshold (R10).*
 
 ## Recalculation (Reimagina Urbano)
 
-A new destination adds 1 to its sub-type's `c_g` at points within 500 m along the network; entropy is recomputed at those points.
+A new destination adds 1 to its sub-type's count at points within 500 m along the network; diversity is recomputed at those points.
 
-With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.
+With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.
 
 ## Results
 

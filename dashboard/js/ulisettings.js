@@ -16,8 +16,9 @@ import {
 import { state } from './state.js';
 import { label, number, t, withUnits } from './strings.js';
 import {
-  activeIndex, hasCustomWeights, indicatorsOf, isActive, MAX_WEIGHT, referenceOf,
-  roundWeight, variantFor,
+  activeIndex, hasCustomWeights, indicatorsOf, isAbsolute, isActive,
+  referenceOf, roundWeight, variantFor, WEIGHT_STOPS, weightAt, weightPosition,
+  weightText,
 } from './uli.js';
 
 const attr = (text) => String(text === undefined || text === null ? '' : text)
@@ -27,14 +28,21 @@ const attr = (text) => String(text === undefined || text === null ? '' : text)
 // comparison's pink
 const REGION_COLOURS = ['#4E8EF7', '#d989d2', '#709e8b', '#e0a458'];
 
-/** A weight slider, 0 (set aside) to MAX_WEIGHT, and its value. */
+/**
+ * A weight slider and its value.  Its positions are WEIGHT_STOPS, symmetric
+ * about the published weight (×1, at the centre) on a log scale: set aside at
+ * the far left, ×4 at the far right.
+ */
 function slider(kind, key, value, text, swatch = '') {
+  const centre = WEIGHT_STOPS.indexOf(1);
   return `<label class="uli-weight">
     <span class="uli-weight-name">${swatch}${attr(text)}</span>
-    <input type="range" min="0" max="${MAX_WEIGHT}" step="0.5" value="${value}"
+    <input type="range" min="0" max="${WEIGHT_STOPS.length - 1}" step="1"
+      value="${weightPosition(value)}" list="uli-weight-centre"
       data-kind="${kind}" data-key="${attr(key)}" data-focus="${kind}-${attr(key)}"
-      aria-label="${attr(text)}">
-    <output>${value > 0 ? `×${number(value, 1)}` : attr(t('uliWeightExcluded'))}</output>
+      aria-label="${attr(text)}" aria-valuetext="${attr(weightText(value))}"
+      title="×1 = ${attr(t('uliWeightDefault'))}" data-centre="${centre}">
+    <output>${attr(weightText(value))}</output>
   </label>`;
 }
 
@@ -55,7 +63,8 @@ function ticks(lo, hi) {
  * The regions' areas on one score, or on an indicator's own values, as
  * overlaid smoothed histograms with a legend, drawn from the export's
  * distributions.json.  `raw` ({axis, format}) draws an indicator's values in
- * their natural units, with the axis saying what they are.
+ * their natural units, with the axis saying what they are.  A `reference` of
+ * null draws scores as they are (the 0-100 scale), with no reference line.
  */
 function distributionChart(dataset, column, title, reference, notes, raw = null) {
   const distributions = (dataset || {}).distributions;
@@ -91,9 +100,10 @@ function distributionChart(dataset, column, title, reference, notes, raw = null)
   const isScore = !raw && String(column).startsWith('index_');
   const tickText = (v) => {
     if (raw) return raw.format(v);
-    return isScore ? signed(v - reference, 0) : number(v, 1);
+    if (isScore && reference !== null) return signed(v - reference, 0);
+    return number(v, isScore ? 0 : 1);
   };
-  const axis = (isScore
+  const axis = (isScore && reference !== null
     ? ticks(lo - reference, hi - reference).map((v) => v + reference)
     : ticks(lo, hi))
     .filter((v) => v >= lo && v <= hi)
@@ -101,7 +111,7 @@ function distributionChart(dataset, column, title, reference, notes, raw = null)
         y1="${H - m.b}" y2="${H - m.b + 4}"></line>
       <text class="kde-label" x="${px(v).toFixed(1)}" y="${H - m.b + 14}"
         text-anchor="middle">${tickText(v)}</text>`).join('');
-  const refLine = isScore && reference >= lo && reference <= hi
+  const refLine = isScore && reference !== null && reference >= lo && reference <= hi
     ? `<line class="kde-ref" x1="${px(reference).toFixed(1)}" x2="${px(reference).toFixed(1)}"
         y1="${m.t - 4}" y2="${H - m.b}"></line>` : '';
   const legend = regions.map((key, i) => {
@@ -111,7 +121,7 @@ function distributionChart(dataset, column, title, reference, notes, raw = null)
     return `<span class="kde-key"><i style="background:${colour};border-color:${colour}"></i>
       ${attr(label(dataset.manifest.regions[key].label, key))}
       <small>${attr(t('uliDistributionMean'))} ${Number.isFinite(mean)
-    ? (raw ? raw.format(mean) : (isScore ? signed(mean - reference) : number(mean, 1)))
+    ? (raw ? raw.format(mean) : (isScore && reference !== null ? signed(mean - reference) : number(mean, 1)))
     : '–'} · ${
   attr(number(entry.n, 0))} ${attr(t('uliDistributionAreas'))}</small></span>`;
   }).join('');
@@ -127,7 +137,8 @@ function distributionChart(dataset, column, title, reference, notes, raw = null)
         text-anchor="middle">${attr(raw.axis)}</text>` : ''}
     </svg>
     <p class="note">${attr(t('uliDistributionNote').replace('{scale}', scale))}${
-  isScore ? ` ${attr(t('uliDistributionPoints'))}` : ''}${notes ? ` ${attr(notes)}` : ''}</p>
+  isScore ? ` ${attr(t(reference === null
+    ? 'uliDistribution100' : 'uliDistributionPoints'))}` : ''}${notes ? ` ${attr(notes)}` : ''}</p>
   </div>`;
 }
 
@@ -145,7 +156,8 @@ export function renderUliSettings(element, app, panes, datasets, statsEntries) {
   const variant = variantFor(base, settings);
   const custom = hasCustomWeights(base, settings);
   const shown = app.uli.structure;
-  const reference = referenceOf(base);
+  // scores on the 0-100 scale are drawn as they are
+  const reference = isAbsolute(base) ? null : referenceOf(base);
   const dataset = datasets[0];
   const manifest = dataset.manifest;
 
@@ -217,7 +229,8 @@ export function renderUliSettings(element, app, panes, datasets, statsEntries) {
     </div>
     <section class="uli-section">
       <h3>${attr(t('uliRegionsTitle'))}</h3>
-      <p class="note">${attr(t('uliRegionsIntro'))}</p>
+      <p class="note">${attr(t(reference === null
+    ? 'uliRegionsIntro100' : 'uliRegionsIntro'))}</p>
       <div class="uli-regions">${regionKeys.map((key) =>
     `<div class="uli-profile" data-region="${attr(key)}"></div>`).join('')}</div>
       ${distributionChart(
@@ -232,6 +245,8 @@ export function renderUliSettings(element, app, panes, datasets, statsEntries) {
     <section class="uli-section">
       <h3>${attr(t('uliWeightsTitle'))}</h3>
       <p class="note">${attr(t('uliWeightsIntro'))}</p>
+      <datalist id="uli-weight-centre"><option value="${
+  WEIGHT_STOPS.indexOf(1)}"></option></datalist>
       ${domainSliders}
       <details class="uli-indicators"${custom && Object.keys(settings.indicators)
     .length ? ' open' : ''}>
@@ -292,11 +307,12 @@ export function renderUliSettings(element, app, panes, datasets, statsEntries) {
     // the label follows the thumb; the index is recomputed on release, which
     // redraws the map once rather than for every step of a drag
     input.addEventListener('input', () => {
-      const w = roundWeight(input.value);
-      output.textContent = w > 0 ? `×${number(w, 1)}` : t('uliWeightExcluded');
+      const w = weightAt(input.value);
+      output.textContent = weightText(w);
+      input.setAttribute('aria-valuetext', weightText(w));
     });
     input.addEventListener('change', () => {
-      const w = roundWeight(input.value);
+      const w = weightAt(input.value);
       app.setUliSettings((s) => {
         const map = input.dataset.kind === 'domain' ? s.domains : s.indicators;
         map[input.dataset.key] = w;

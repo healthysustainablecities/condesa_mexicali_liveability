@@ -23,16 +23,26 @@ A variant of the index in which walkability is not attenuated by thermal comfort
 
 ## Method: theory
 
-```text
-r_i      = 100 ± 60 · (x_i − Ref_i) / (Max_i − Min_i)                 (R11)
-domain_d = M_d − S_d · (S_d / M_d),  w_i ∝ weight_i · share_{i,d}       (R12)
-index    = M − S · (S / M)  over the six scored domains, W_d = 1
-reported = index − 100   (0 = study region average)
+```python
+# Each indicator is held within its fixed goalposts and scored from 70 at the low goalpost to 130 at the high one, reversed where lower is better (R11).
+value = min(max(value, low_goalpost), high_goalpost)
+score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+
+# Each domain combines its indicators by the Mazziotta–Pareto formula, each counting by its weight (1) times its share (R12).
+domain_score = mazziotta_pareto(its_indicator_scores, weight_times_share)
+
+# The index combines the six scored domains the same way, each with a weight of 1 (R12).
+index_score = mazziotta_pareto(domain_scores, domain_weights)
+
+# It is reported on 0–100, where 70 becomes 0 and 130 becomes 100 (R12).
+reported_score = (index_score - 70) / 0.6
 ```
 
-Every weight is 1: the published index is unweighted, as in Higgs et al. (2019). The *share* is this index's own device, not Mazziotta and Pareto's: an indicator counted in `k` domains counts `1/k` in each, so that it counts once in all. An indicator in a domain with few members therefore counts for more in the index (1.7% to 6.2%, its effective weight). The dashboard's custom weights are described in R12; recalculating small areas with user weights on a 0–100 scale, proposed for Reimagina Urbano, in R15.
+`mazziotta_pareto()` is the mean score less a penalty that grows with how unequal the scores are: spread × coefficient of variation, that is, the weighted standard deviation times that same deviation as a proportion of the mean (R12).
 
-**Recipes:** [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14), [R15. Recalculating with user weights on a 0–100 scale (proposed)](../03_recipes.md#r15)
+Every weight is 1: the published index is unweighted, as in Higgs et al. (2019). The *share* is this index's own device, not Mazziotta and Pareto's: an indicator counted in several domains counts ½ in each of two, ⅓ in each of three, so that it counts once in all. An indicator in a domain with few members therefore counts for more in the index (1.7% to 6.2%, its effective weight). The dashboard's custom weights are described in R12; recalculating small areas with user weights, for Reimagina Urbano, in R15.
+
+**Recipes:** [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14), [R15. Recalculating small areas with user weights](../03_recipes.md#r15)
 
 ## Method: practice
 
@@ -42,11 +52,11 @@ Every weight is 1: the published index is unweighted, as in Higgs et al. (2019).
 
 ## Recalculation (Reimagina Urbano)
 
-With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.
+With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.
 
-For a tool that recalculates manzanas or lots with weights the user chooses, R15 proposes scoring each indicator against fixed goalposts (a floor and a target, not the study region average) and reporting on a 0–100 scale. Weights apply to the six domains only, the formula is unchanged, and R15 gives a worked example, a reference implementation and test values.
+A tool that recalculates manzanas or lots with weights the user chooses scores each area from its averages, against the same fixed goalposts (R15). Weights apply to the six domains only, the formula is unchanged, and R15 gives a worked example, a reference implementation and test values.
 
-[R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14) · [R15. Recalculating with user weights on a 0–100 scale (proposed)](../03_recipes.md#r15)
+[R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14) · [R15. Recalculating small areas with user weights](../03_recipes.md#r15)
 
 ## Results
 

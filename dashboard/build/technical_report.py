@@ -87,6 +87,27 @@ HEADINGS = {
             'as measured. Ref is the study region average, and scores 0.'
         ),
     },
+    'table_note100': {
+        'es': (
+            'Cada indicador se lista una vez, con la parte de su peso que '
+            'cuenta en cada dominio y su peso efectivo en el nivel medio del '
+            'índice. Las metas (Mín., Ref., Máx.) están en la escala que se '
+            'puntúa: la puntuación de acceso suave (0 a 1) donde hay un '
+            'umbral, la escala escalonada donde la hay, y si no el valor '
+            'medido. Son fijas y provisionales: el valor en la meta peor '
+            'puntúa 0, el valor en la mejor 100, y Ref., su punto medio, 50.'
+        ),
+        'en': (
+            'Each indicator is listed once, with the share of its weight '
+            'that counts in each domain and its effective weight in the '
+            'index\'s mean level. Goalposts (Min, Ref, Max) are on the scale '
+            'scored: the soft access score (0 to 1) where there is a '
+            'threshold, the ladder where there is one, otherwise the value '
+            'as measured. They are fixed and provisional: the value at the '
+            'worse goalpost scores 0, the value at the better one 100, and '
+            'Ref, their midpoint, 50.'
+        ),
+    },
     'indicator': {'es': 'Indicador', 'en': 'Indicator'},
     'counts': {'es': 'Dominios (parte)', 'en': 'Domains (share)'},
     'scored': {'es': 'Se puntúa', 'en': 'Scored as'},
@@ -114,6 +135,16 @@ HEADINGS = {
             'muestra.'
         ),
         'en': 'Goalposts resolved on {created} from {units} sample points.',
+    },
+    'reference_run100': {
+        'es': (
+            'Metas fijas, provisionales; índice calculado el {created} en '
+            '{units} puntos de muestra.'
+        ),
+        'en': (
+            'Fixed goalposts, provisional; index calculated on {created} at '
+            '{units} sample points.'
+        ),
     },
     'generated': {'es': 'Generado el', 'en': 'Generated'},
     'within': {'es': 'a', 'en': 'within'},
@@ -251,6 +282,10 @@ FORMULAS = {
         '{default} Max − Min = max(x) − min(x) &nbsp; (± : + '
         '{higher}, − {lower})'
     ),
+    'ampi100': (
+        'r = 70 + 60 · (x − Min) / (Max − Min), &nbsp; x acotado a [Min, Max] '
+        '&nbsp; (200 − r {lower})'
+    ),
     'mpi': 'z = 100 ± 10 · (x − M<sub>x</sub>) / S<sub>x</sub>',
     'mean': (
         'M = Σ w<sub>i</sub> r<sub>i</sub>, &nbsp; '
@@ -282,14 +317,23 @@ FORMULA_WORDS = {
         'es': 'se informa con la referencia en 100',
         'en': 'reported with the reference at 100',
     },
+    'reported0_100': {
+        'es': 'se informa como (score − 70) / 0,6, de 0 a 100',
+        'en': 'reported as (score − 70) / 0.6, from 0 to 100',
+    },
 }
 
 
-def formula(key, lang, centred=True):
+def formula(key, lang, centred=True, scale=None):
     words = {k: v[lang] for k, v in FORMULA_WORDS.items()}
-    if not centred:
+    if scale == '0-100':
+        words['reported'] = words['reported0_100']
+    elif not centred:
         words['reported'] = words['reported100']
-    return f'<p class="formula">{FORMULAS[key].format(**words)}</p>'
+    text = FORMULAS[key]
+    if key == 'ampi100' and lang == 'en':
+        text = text.replace('x acotado a', 'x clipped to')
+    return f'<p class="formula">{text.format(**words)}</p>'
 
 
 def indicator_rows(structure, lang):
@@ -392,6 +436,9 @@ def build(slug, lang, data=None):
     texts = indicators['text']['methods']
     parts = parts_for(structure, manifest, lang)
     centred = float(structure.get('reference_value', 100)) == 0
+    # fixed goalposts, scores from 0 to 100 (`scale: '0-100'`)
+    scale = structure.get('scale')
+    fixed = scale == '0-100'
     p = lambda key: (f'<p>{esc(say(texts, key, parts, lang))}</p>'
                      if say(texts, key, parts, lang) else '')
     title = label(structure.get('label'), structure['name'], lang)
@@ -420,7 +467,7 @@ def build(slug, lang, data=None):
     params = structure.get('parameters') or {}
     run = ''
     if params.get('created'):
-        run = (f"<p class=\"muted\">{esc(HEADINGS['reference_run'][lang].format(created=params['created'][:10], units=number(params.get('units', 0), 0, lang)))}</p>")
+        run = (f"<p class=\"muted\">{esc(HEADINGS['reference_run100' if fixed else 'reference_run'][lang].format(created=params['created'][:10], units=number(params.get('units', 0), 0, lang)))}</p>")
     has_variants = bool(structure.get('variants'))
     uses_utci = any('t' in (v.get('heat') or []) or v.get('attenuation')
                     is not None for v in structure.get('variants') or [])
@@ -462,14 +509,14 @@ def build(slug, lang, data=None):
 
 <h2>{esc(HEADINGS['normalise'][lang])}</h2>
 {p(method)}
-{formula('ampi' if method == 'normalise' else 'mpi', lang)}
+{formula(('ampi100' if fixed else 'ampi') if method == 'normalise' else 'mpi', lang)}
 {run}
 
 <h2>{esc(HEADINGS['aggregate'][lang])}</h2>
 {p('aggregate')}
 {formula('mean', lang)}
 {formula('weights', lang) if structure.get('shared') else ''}
-{formula('index', lang, centred)}
+{formula('index', lang, centred, scale)}
 {p('shared') if structure.get('shared') else ''}
 
 <h2>{esc(HEADINGS['areas'][lang])}</h2>
@@ -483,7 +530,7 @@ def build(slug, lang, data=None):
 {p('weights')}''' if has_variants else ''}
 
 <h2>{esc(HEADINGS['table'][lang])}</h2>
-<p class="muted">{esc(HEADINGS['table_note'][lang])}</p>
+<p class="muted">{esc(HEADINGS['table_note100' if fixed else 'table_note'][lang])}</p>
 <table>
 <thead><tr><th>{esc(HEADINGS['indicator'][lang])}</th><th>{esc(HEADINGS['counts'][lang])}</th>
 <th>{esc(HEADINGS['scored'][lang])}</th><th>{esc(HEADINGS['better'][lang])}</th>

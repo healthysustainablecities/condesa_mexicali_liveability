@@ -75,19 +75,21 @@
 
 ## Método: teoría
 
-1. Vida cotidiana a 300 m: `DL = a_mercado + a_conveniencia + a_transporte` (acceso binario a 300 m, R3; destinos de OpenStreetMap y paradas IMIP/OSM).
-2. Caminabilidad: `W = z(DL) + z(densidad de población) + z(densidad de intersecciones)`, puntuaciones z sobre todos los puntos de muestra urbanos (R9).
-3. Atenuación por confort térmico (R9): `W_tm = rango_percentil(W) · (1 − λ·h′)`, con `λ = 0.5` y `h′ = clip((UTCI − 30)/(50 − 30), 0, 1)` con el UTCI diurno medio (°C).
-4. Normalización AMPI (R11) de `W_tm`, agregación (R12) y áreas (R13). En la variante sin atenuación (`uli_plain`) se usa `W` y el confort térmico se puntúa aparte.
+1. Vida cotidiana a 300 m: cuántos de tres destinos (mercado de alimentos frescos, tienda de conveniencia, parada de transporte público) tienen uno a 300 m, de 0 a 3 (acceso binario, R3; destinos de OpenStreetMap y paradas IMIP/OSM).
+2. Caminabilidad (R9): la suma de las puntuaciones estándar de la vida cotidiana, la densidad de población y la densidad de intersecciones. Una puntuación estándar dice a cuántas desviaciones estándar por encima o por debajo del promedio de todos los puntos de muestra urbanos está un valor.
+3. Incomodidad térmica (R9): el UTCI diurno medio (°C) en una escala que vale 0 a 30 °C y 1 a 50 °C, limitada a ese intervalo.
+4. Caminabilidad con calor (R9): `rango de caminabilidad × (1 − peso del calor × incomodidad térmica)`, con peso del calor = 0.5. El rango de caminabilidad es la parte de los puntos urbanos que no son más caminables (de 0 a 1); el peso del calor es lo máximo que el calor puede quitar.
+5. Normalización AMPI (R11) de la caminabilidad con calor, agregación (R12) y áreas (R13). En la variante sin atenuación (`uli_plain`) se usa la caminabilidad sin calor y el confort térmico se puntúa aparte.
 
 ## Método: práctica
 
-**Recetas:** [R1. Puntos de muestra y red peatonal](../03_recipes.md#r1), [R2. Distancia por la red al destino más cercano, censurada](../03_recipes.md#r2), [R3. Acceso por bandas y lejanía de una desamenidad](../03_recipes.md#r3), [R9. Caminabilidad y su atenuación por confort térmico](../03_recipes.md#r9), [R11. Normalización: el Índice Ajustado de Mazziotta–Pareto (AMPI)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas congeladas y recálculo de un escenario](../03_recipes.md#r14)
+**Recetas:** [R1. Puntos de muestra y red peatonal](../03_recipes.md#r1), [R2. Distancia por la red al destino más cercano, censurada](../03_recipes.md#r2), [R3. Acceso por bandas y lejanía de una desamenidad](../03_recipes.md#r3), [R9. Caminabilidad y su atenuación por confort térmico](../03_recipes.md#r9), [R11. Normalización: metas fijas (el Índice Ajustado de Mazziotta–Pareto)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas fijas y recálculo de un escenario](../03_recipes.md#r14)
 
-**Configuración** ([`MX_Mexicali_2025_ULI.yml:1368`](../../data/MX_Mexicali_2025_ULI.yml#L1368)):
+**Configuración** ([`MX_Mexicali_2025_ULI.yml:1383`](../../data/MX_Mexicali_2025_ULI.yml#L1383)):
 
 ```yaml
 - variable: sp_walk_idx_300_tm
+  goalposts: {min: 0, max: 1}  # a rank within Mexicali: relative by construction
   name: walkability
   domains: [built_environment, mobility_transport, social_infrastructure]
   polarity: positive
@@ -115,16 +117,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Variable en puntos de muestra | Transformación | Metas (escala puntuada) | inf – sup | asim. / curt. / empates | Alertas |
+|  | Variable en puntos de muestra | Transformación | Metas (escala puntuada) | rango observado | asim. / curt. / empates | Alertas |
 |---|---|---|---|---|---|---|
-| `uli` | sp_walk_idx_300_tm | tal cual | −0.022 · 0.315 · 0.651 | 0.000 – 0.673 | 0.00 / −1.21 / 0.1% | ninguna |
-| `uli_plain` | sp_walk_idx_300 | tal cual | −10.0 · 0.0 · 10.0 | −8.9 – 11.1 | 0.23 / 0.11 / 0.2% | ninguna |
+| `uli` | sp_walk_idx_300_tm | tal cual | 0.000 · 0.500 · 1.000 | 0.000 – 0.673 | 0.00 / −1.21 / 0.1% | ninguna |
+| `uli_plain` | sp_walk_idx_300 | tal cual | −6.0 · 0.0 · 6.0 | −8.9 – 11.1 | 0.23 / 0.11 / 0.2% | ninguna |
+
+*Metas: mín. · referencia (su punto medio, que puntúa 50) · máx. (R11). Rango observado: los valores más bajo y más alto en los puntos de muestra (`inf`, `sup`), como comparación. La asimetría (*skewness*) mide qué tan cargados hacia un lado están los valores (0 si son simétricos); la curtosis (*kurtosis*), qué tan frecuentes son los valores extremos (0 para una curva de campana); y los empates, la parte de los puntos que comparten el valor más común. Alertas: `skewed` cuando la asimetría es mayor que 2 o menor que −2 y la curtosis de 3.5; `tied` cuando al menos 90% de los puntos comparten un valor. La pendiente fija qué tan bruscamente cae el acceso suave alrededor del umbral (R10).*
 
 ## Recálculo (Reimagina Urbano)
 
-La caminabilidad usa puntuaciones z y rangos percentiles sobre todos los puntos; para un escenario, fije la media y la desviación estándar de cada componente y la distribución de `W` de la línea base (de la tabla `sample_points_walkability` y sus insumos en la base de datos), para que solo cambien los puntos afectados. Estos valores no se publican en los archivos de resultados: hay que extraerlos de la base de datos.
+La caminabilidad usa puntuaciones estándar y rangos sobre todos los puntos (R9); para un escenario, fije la media y la desviación estándar de cada componente y la distribución de la caminabilidad de la línea base (de la tabla `sample_points_walkability` y sus insumos en la base de datos), para que solo cambien los puntos afectados. Estos valores no se publican en los archivos de resultados: hay que extraerlos de la base de datos.
 
-Con las metas congeladas del archivo de parámetros (`Ref`, `Mín.`, `Máx.`, R14), una nueva puntuación es `r = 100 ± 60·(x − Ref)/(Máx. − Mín.)` sin volver a resolver metas; el dominio y el índice se recalculan con R12 y se resta 100. Así un escenario se compara con la línea base en la misma escala.
+Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo valor se mantiene entre ellas y se puntúa `70 + 60 × (valor − mín) / (máx − mín)` donde mayor es mejor, o `130 − 60 × (valor − mín) / (máx − mín)` donde menor es mejor; el dominio y el índice se recalculan con R12 y se reportan de 0 a 100 (`(puntuación − 70) / 0.6`). Como las metas no cambian, un escenario se compara con la línea base en la misma escala, y ninguna otra área se mueve.
 
 ## Resultados
 

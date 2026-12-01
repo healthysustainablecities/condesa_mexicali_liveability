@@ -7,6 +7,7 @@ parameters the manual cites are copied to ``docs/manual/data/`` so that every
 configuration reference resolves; PDFs go to ``docs/manual/pdf/``.
 """
 
+import ast
 import html
 import math
 import os
@@ -568,7 +569,8 @@ class Builder:
             transform = p.get('transform') or {}
             if 'soft_threshold' in transform:
                 tr = self.t('scored_as.soft', lang,
-                            t=f"{fmt(transform['soft_threshold'], 0)} m") + f", k = {fmt(transform.get('k', 5), 0)}"
+                            t=f"{fmt(transform['soft_threshold'], 0)} m") + (
+                    f", {'pendiente' if lang == 'es' else 'steepness'} {fmt(transform.get('k', 5), 0)}")
             elif 'steps' in transform:
                 tr = self.t('scored_as.steps', lang)
             else:
@@ -585,12 +587,26 @@ class Builder:
         if not rows:
             return []
         head = ['', t('sample_point'), t('transform'), t('goalposts'),
-                'inf – sup',
+                'observed range' if lang == 'en' else 'rango observado',
                 'skew / kurt. / tied' if lang == 'en' else 'asim. / curt. / empates',
                 t('flags')]
         lines = ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]
         lines += ['| ' + ' | '.join(cell(c) for c in r) + ' |' for r in rows]
-        return lines
+        note = (
+            'Metas: mín. · referencia (su punto medio, que puntúa 50) · máx. (R11). '
+            'Rango observado: los valores más bajo y más alto en los puntos de muestra (`inf`, `sup`), como comparación. '
+            'La asimetría (*skewness*) mide qué tan cargados hacia un lado están los valores (0 si son simétricos); '
+            'la curtosis (*kurtosis*), qué tan frecuentes son los valores extremos (0 para una curva de campana); y los empates, la parte de los puntos que comparten el valor más común. '
+            'Alertas: `skewed` cuando la asimetría es mayor que 2 o menor que −2 y la curtosis de 3.5; `tied` cuando al menos 90% de los puntos comparten un valor. '
+            'La pendiente fija qué tan bruscamente cae el acceso suave alrededor del umbral (R10).'
+            if lang == 'es' else
+            'Goalposts: min · reference (their midpoint, which scores 50) · max (R11). '
+            'Observed range: the lowest and highest values over the sample points (`inf`, `sup`), for comparison. '
+            'Skewness measures how lopsided the values are (0 when symmetrical); '
+            'kurtosis, how common extreme values are (0 for a bell curve); and tied, the share of points sharing the most common value. '
+            'Flags: `skewed` where skewness is above 2 or below −2 and kurtosis above 3.5; `tied` where at least 90% of points share one value. '
+            'The steepness sets how sharply soft access falls around the threshold (R10).')
+        return lines + ['', f'*{note}*']
 
     def sentences(self, lang, i, raw_s, score_s, raw):
         out = []
@@ -811,9 +827,9 @@ class Builder:
                 f"{self.t('field.higher' if i.get('polarity') != 'negative' else 'field.lower', lang)} |")
         lines.append('')
         theory = (
-            'La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de las puntuaciones normalizadas de sus indicadores (R12): cada indicador pesa `peso × parte`, normalizado sobre los indicadores con valor (el peso es 1 para todos; la parte es `1/k` para un indicador que cuenta en `k` dominios, de modo que cuenta una sola vez en total); `M` es su media ponderada, `S` su desviación ponderada y la puntuación es `M − S·(S/M)`, menos 100. En la variante `uli_plain` la caminabilidad no se atenúa y, en el entorno medioambiental, se activa el confort térmico.'
+            'La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de las puntuaciones normalizadas de sus indicadores (R12): cada indicador pesa `peso × parte`, normalizado sobre los indicadores con valor (el peso es 1 para todos; la parte es ½ para un indicador que cuenta en dos dominios y ⅓ en tres, de modo que cuenta una sola vez en total). La puntuación es la puntuación media ponderada menos una penalización por desequilibrio, la dispersión (desviación estándar ponderada) por la dispersión como proporción de la media, y se reporta de 0 a 100. En la variante `uli_plain` la caminabilidad no se atenúa y, en el entorno medioambiental, se activa el confort térmico.'
             if lang == 'es' else
-            "The domain score is the weighted Mazziotta–Pareto composite of its indicators' normalised scores (R12): each indicator weighs `weight × share`, normalised over the indicators with a value (the weight is 1 for every indicator; the share is `1/k` for an indicator counted in `k` domains, so that it counts once in all); `M` is their weighted mean, `S` their weighted deviation, and the score is `M − S·(S/M)`, less 100. In the `uli_plain` variant walkability is not attenuated and, in the ambient environment, thermal comfort is activated.")
+            "The domain score is the weighted Mazziotta–Pareto composite of its indicators' normalised scores (R12): each indicator weighs `weight × share`, normalised over the indicators with a value (the weight is 1 for every indicator; the share is ½ for an indicator counted in two domains and ⅓ in three, so that it counts once in all). The score is the weighted mean score less a penalty for imbalance, the spread (weighted standard deviation) times the spread as a proportion of the mean, and is reported on 0–100. In the `uli_plain` variant walkability is not attenuated and, in the ambient environment, thermal comfort is activated.")
         lines += [f"## {e('theory')}", '', theory, '',
                   f"**{self.t('field.recipes', lang)}:** " + ', '.join(self.recipe_link(r, lang, here) for r in ('R11', 'R12', 'R13', 'R14', 'R15')),
                   '', f"**{self.t('field.code', lang)}:** {self.code('_composite_index.py', 'score')}, {self.code('_composite_index.py', 'mpi_aggregate')}", '']
@@ -870,22 +886,50 @@ class Builder:
             lines.append(f"| {self.link('domain_' + dname, lang, here)} | {len(members) if col else '–'} | "
                          f"{signed(vals.get('mexicali'), 1, lang) if col else '–'} | {signed(vals.get('condesa'), 1, lang) if col else '–'} |")
         lines.append('')
-        formula = ('```text\n'
-                   'r_i      = 100 ± 60 · (x_i − Ref_i) / (Max_i − Min_i)                 (R11)\n'
-                   'domain_d = M_d − S_d · (S_d / M_d),  w_i ∝ weight_i · share_{i,d}       (R12)\n'
-                   'index    = M − S · (S / M)  over the six scored domains, W_d = 1\n'
-                   'reported = index − 100   (0 = study region average)\n'
-                   '```')
+        formula = ((
+            '```python\n'
+            '# Cada indicador se mantiene dentro de sus metas fijas y se puntúa de 70 en la meta baja a 130 en la alta, invertido donde menor es mejor (R11).\n'
+            'valor = min(max(valor, meta_baja), meta_alta)\n'
+            'puntuación = 70 + 60 * (valor - meta_baja) / (meta_alta - meta_baja)\n'
+            '\n'
+            '# Cada dominio combina sus indicadores por la fórmula de Mazziotta–Pareto, cada uno según su peso (1) por su parte (R12).\n'
+            'puntuación_dominio = mazziotta_pareto(puntuaciones_de_sus_indicadores, peso_por_parte)\n'
+            '\n'
+            '# El índice combina igual los seis dominios puntuados, cada uno con peso 1 (R12).\n'
+            'puntuación_índice = mazziotta_pareto(puntuaciones_de_dominio, pesos_de_dominio)\n'
+            '\n'
+            '# Se reporta de 0 a 100: 70 pasa a ser 0, y 130, 100 (R12).\n'
+            'puntuación_reportada = (puntuación_índice - 70) / 0.6\n'
+            '```\n\n'
+            '`mazziotta_pareto()` es la puntuación media menos una penalización que crece con la desigualdad de las puntuaciones: '
+            'dispersión × coeficiente de variación, es decir, la desviación estándar ponderada multiplicada por esa misma desviación como proporción de la media (R12).')
+            if lang == 'es' else (
+            '```python\n'
+            '# Each indicator is held within its fixed goalposts and scored from 70 at the low goalpost to 130 at the high one, reversed where lower is better (R11).\n'
+            'value = min(max(value, low_goalpost), high_goalpost)\n'
+            'score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)\n'
+            '\n'
+            '# Each domain combines its indicators by the Mazziotta–Pareto formula, each counting by its weight (1) times its share (R12).\n'
+            'domain_score = mazziotta_pareto(its_indicator_scores, weight_times_share)\n'
+            '\n'
+            '# The index combines the six scored domains the same way, each with a weight of 1 (R12).\n'
+            'index_score = mazziotta_pareto(domain_scores, domain_weights)\n'
+            '\n'
+            '# It is reported on 0–100, where 70 becomes 0 and 130 becomes 100 (R12).\n'
+            'reported_score = (index_score - 70) / 0.6\n'
+            '```\n\n'
+            '`mazziotta_pareto()` is the mean score less a penalty that grows with how unequal the scores are: '
+            'spread × coefficient of variation, that is, the weighted standard deviation times that same deviation as a proportion of the mean (R12).'))
         weights = (
             'Todos los pesos valen 1: el índice publicado no está ponderado, como el de Higgs et al. (2019). '
-            'La *parte* (`share`) es un recurso propio de este índice, no de Mazziotta y Pareto: un indicador que cuenta en `k` dominios cuenta `1/k` en cada uno, de modo que cuenta una sola vez en total. '
+            'La *parte* (`share`) es un recurso propio de este índice, no de Mazziotta y Pareto: un indicador que cuenta en varios dominios cuenta ½ en cada uno de dos, ⅓ en cada uno de tres, de modo que cuenta una sola vez en total. '
             'Por eso un indicador de un dominio con pocos miembros pesa más en el índice ({{fact:eff_min}} a {{fact:eff_max}}, el peso efectivo). '
-            'Los pesos personalizados del tablero se describen en R12; el recálculo por área pequeña con pesos del usuario y en una escala de 0 a 100, propuesto para Reimagina Urbano, en R15.'
+            'Los pesos personalizados del tablero se describen en R12; el recálculo de áreas pequeñas con pesos del usuario, para Reimagina Urbano, en R15.'
             if lang == 'es' else
             'Every weight is 1: the published index is unweighted, as in Higgs et al. (2019). '
-            "The *share* is this index's own device, not Mazziotta and Pareto's: an indicator counted in `k` domains counts `1/k` in each, so that it counts once in all. "
+            "The *share* is this index's own device, not Mazziotta and Pareto's: an indicator counted in several domains counts ½ in each of two, ⅓ in each of three, so that it counts once in all. "
             'An indicator in a domain with few members therefore counts for more in the index ({{fact:eff_min}} to {{fact:eff_max}}, its effective weight). '
-            "The dashboard's custom weights are described in R12; recalculating small areas with user weights on a 0–100 scale, proposed for Reimagina Urbano, in R15.")
+            "The dashboard's custom weights are described in R12; recalculating small areas with user weights, for Reimagina Urbano, in R15.")
         lines += [f"## {e('theory')}", '', formula, '', self.resolve(weights, lang, here), '',
                   f"**{self.t('field.recipes', lang)}:** " + ', '.join(self.recipe_link(f'R{n}', lang, here) for n in range(10, 16)), '']
         lines += [f"## {e('practice')}", '',
@@ -1059,9 +1103,9 @@ class Builder:
     def appendix_goalposts(self, lang):
         here = 'C_goalposts.md'
         t = lambda k: self.t(f'table.{k}', lang)
-        intro = ('Metas y pesos efectivos de cada índice, tal como los escribió el análisis (`data/`). Las metas están en la escala que se puntúa: la puntuación de acceso suave (0 a 1) donde hay umbral, la escala escalonada donde la hay, y si no el valor medido. Ref. es el promedio de la región de estudio y puntúa 0.'
+        intro = ('Metas y pesos efectivos de cada índice, tal como los escribió el análisis (`data/`). Las metas están en la escala que se puntúa: la puntuación de acceso suave (0 a 1) donde hay umbral, la escala escalonada donde la hay, y si no el valor medido. Las metas son fijas, se dan en la configuración y son provisionales hasta que el equipo las confirme: mín. puntúa 0 y máx. 100 donde mayor es mejor (al revés donde menor es mejor), y la referencia es su punto medio, que puntúa 50. El rango observado (los valores más bajo y más alto en los puntos de muestra) se da como comparación (R11).'
                  if lang == 'es' else
-                 'Goalposts and effective weights of each index, as the analysis wrote them (`data/`). Goalposts are on the scale scored: the soft access score (0 to 1) where there is a threshold, the ladder where there is one, otherwise the value as measured. Ref is the study region average, and scores 0.')
+                 'Goalposts and effective weights of each index, as the analysis wrote them (`data/`). Goalposts are on the scale scored: the soft access score (0 to 1) where there is a threshold, the ladder where there is one, otherwise the value as measured. Goalposts are fixed, set in the configuration, and provisional until the team confirms them: min scores 0 and max 100 where higher is better (the reverse where lower is better), and the reference is their midpoint, which scores 50. The observed range (the lowest and highest values over the sample points) is given for comparison (R11).')
         lines = [f"# {self.t('sections.goalposts', lang)}", '', intro, '']
         for index in ('uli', 'uli_plain'):
             p = self.params[index]
@@ -1315,6 +1359,23 @@ Generado con / built with `build/manual/manual.py` ({self.facts['built']}).
                     elif anchor and target.suffix == '.md' and anchor.startswith('r'):
                         if f'<a id="{anchor}"></a>' not in target.read_text('utf-8'):
                             problems.append((lang, path, href))
+        return problems
+
+    def check_code(self):
+        """Python blocks that do not parse, as ``(lang, page, error)``.
+
+        The theory boxes are written as Python so that readers can follow them
+        step by step; a block that is not valid Python would mislead them.
+        """
+        problems = []
+        for lang in self.langs:
+            for path, text in self.pages[lang].items():
+                for block in re.findall(r'```python\r?\n(.*?)```', text, re.S):
+                    try:
+                        ast.parse(block)
+                    except SyntaxError as error:
+                        problems.append((lang, path, f'line {error.lineno}: {error.msg}: '
+                                         f'{(error.text or "").strip()}'))
         return problems
 
 

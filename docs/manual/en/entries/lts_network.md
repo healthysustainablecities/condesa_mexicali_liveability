@@ -11,7 +11,7 @@ Each OpenStreetMap network link is given a cycling facility type (bike path, sha
 | 3 | simple lane ≤ 60; local with ADT ≤ 750 and ≤ 60; local/tertiary with ADT ≤ 3,000 and ≤ 50; secondary/primary (or ADT > 3,000) ≤ 40 |
 | 4 | anything else |
 
-The **low-stress** network is the links with LTS ≤ 2 where cycling, or dismounting to walk the bike, is permitted; its cost is length (tripled on links where one must dismount).
+The **low-stress** network is the links at LTS 1 or 2 where cycling, or dismounting to walk the bike, is permitted; its cost is length (tripled on links where one must dismount).
 
 | Sample point variable | Area variable (measured value) | Description | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|---|---|

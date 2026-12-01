@@ -52,18 +52,19 @@
 
 ## Método: teoría
 
-1. Red ciclista clasificada por nivel de estrés del tráfico (LTS 1–4) y restringida a tramos de bajo estrés (LTS ≤ 2) donde se permite circular en bicicleta o empujarla (R6).
-2. Distancia por esa red al destino más cercano, `d` (R2), buscada hasta 5,000 m.
-3. Acceso suave (R10): `t = 1,500 m`, `k = 5`; sin valor → 0. Luego R11–R13.
+1. Red ciclista clasificada por nivel de estrés del tráfico (LTS 1–4) y restringida a tramos de bajo estrés (LTS 1 o 2) donde se permite circular en bicicleta o empujarla (R6).
+2. Distancia por esa red al destino más cercano (R2), buscada hasta 5,000 m.
+3. Acceso suave (R10), con umbral = 1,500 m y pendiente = 5; un punto sin valor puntúa 0. Luego R11–R13.
 
 ## Método: práctica
 
-**Recetas:** [R1. Puntos de muestra y red peatonal](../03_recipes.md#r1), [R6. Nivel de estrés del tráfico y red ciclista de bajo estrés](../03_recipes.md#r6), [R2. Distancia por la red al destino más cercano, censurada](../03_recipes.md#r2), [R10. Transformaciones: umbrales suaves y escalas escalonadas](../03_recipes.md#r10), [R11. Normalización: el Índice Ajustado de Mazziotta–Pareto (AMPI)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas congeladas y recálculo de un escenario](../03_recipes.md#r14)
+**Recetas:** [R1. Puntos de muestra y red peatonal](../03_recipes.md#r1), [R6. Nivel de estrés del tráfico y red ciclista de bajo estrés](../03_recipes.md#r6), [R2. Distancia por la red al destino más cercano, censurada](../03_recipes.md#r2), [R10. Transformaciones: umbrales suaves y escalas escalonadas](../03_recipes.md#r10), [R11. Normalización: metas fijas (el Índice Ajustado de Mazziotta–Pareto)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas fijas y recálculo de un escenario](../03_recipes.md#r14)
 
-**Configuración** ([`MX_Mexicali_2025_ULI.yml:1440`](../../data/MX_Mexicali_2025_ULI.yml#L1440)):
+**Configuración** ([`MX_Mexicali_2025_ULI.yml:1459`](../../data/MX_Mexicali_2025_ULI.yml#L1459)):
 
 ```yaml
 - variable: sp_cycle_safe_nearest_node_fresh_food_pooled
+  goalposts: {min: 0, max: 1}
   name: cycle_low_stress_food
   domains: [safety, mobility_transport, built_environment]
   transform: {soft_threshold: 1500}
@@ -90,16 +91,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Variable en puntos de muestra | Transformación | Metas (escala puntuada) | inf – sup | asim. / curt. / empates | Alertas |
+|  | Variable en puntos de muestra | Transformación | Metas (escala puntuada) | rango observado | asim. / curt. / empates | Alertas |
 |---|---|---|---|---|---|---|
-| `uli` | sp_cycle_safe_nearest_node_fresh_food_pooled | acceso suave, umbral de 1,500 m, k = 5 | 0.059 · 0.555 · 1.052 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | ninguna |
-| `uli_plain` | sp_cycle_safe_nearest_node_fresh_food_pooled | acceso suave, umbral de 1,500 m, k = 5 | 0.059 · 0.555 · 1.052 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | ninguna |
+| `uli` | sp_cycle_safe_nearest_node_fresh_food_pooled | acceso suave, umbral de 1,500 m, pendiente 5 | 0.000 · 0.500 · 1.000 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | ninguna |
+| `uli_plain` | sp_cycle_safe_nearest_node_fresh_food_pooled | acceso suave, umbral de 1,500 m, pendiente 5 | 0.000 · 0.500 · 1.000 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | ninguna |
+
+*Metas: mín. · referencia (su punto medio, que puntúa 50) · máx. (R11). Rango observado: los valores más bajo y más alto en los puntos de muestra (`inf`, `sup`), como comparación. La asimetría (*skewness*) mide qué tan cargados hacia un lado están los valores (0 si son simétricos); la curtosis (*kurtosis*), qué tan frecuentes son los valores extremos (0 para una curva de campana); y los empates, la parte de los puntos que comparten el valor más común. Alertas: `skewed` cuando la asimetría es mayor que 2 o menor que −2 y la curtosis de 3.5; `tied` cuando al menos 90% de los puntos comparten un valor. La pendiente fija qué tan bruscamente cae el acceso suave alrededor del umbral (R10).*
 
 ## Recálculo (Reimagina Urbano)
 
 Reclasificar el LTS de un tramo (p. ej., una ciclovía protegida nueva) cambia la subred de bajo estrés; hay que recalcular las distancias de los puntos conectados a ese tramo.
 
-Con las metas congeladas del archivo de parámetros (`Ref`, `Mín.`, `Máx.`, R14), una nueva puntuación es `r = 100 ± 60·(x − Ref)/(Máx. − Mín.)` sin volver a resolver metas; el dominio y el índice se recalculan con R12 y se resta 100. Así un escenario se compara con la línea base en la misma escala.
+Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo valor se mantiene entre ellas y se puntúa `70 + 60 × (valor − mín) / (máx − mín)` donde mayor es mejor, o `130 − 60 × (valor − mín) / (máx − mín)` donde menor es mejor; el dominio y el índice se recalculan con R12 y se reportan de 0 a 100 (`(puntuación − 70) / 0.6`). Como las metas no cambian, un escenario se compara con la línea base en la misma escala, y ninguna otra área se mueve.
 
 ## Resultados
 

@@ -50,18 +50,19 @@
 
 ## Method: theory
 
-1. Distance along the pedestrian network to the nearest destination, `d` (R2), censored at 1,500 m.
+1. Distance along the pedestrian network to the nearest destination (R2), censored at 1,500 m.
 2. Stepped ladder (R10): 100 within 200 m, 90 within 500 m, 80 within 1,000 m, 60 within 1,500 m; no value (nothing within 1,500 m) → 60.
 3. AMPI normalisation (R11), aggregation (R12) and areas (R13).
 
 ## Method: practice
 
-**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R2. Network distance to the nearest destination, censored](../03_recipes.md#r2), [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14)
+**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R2. Network distance to the nearest destination, censored](../03_recipes.md#r2), [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14)
 
-**Configuration** ([`MX_Mexicali_2025_ULI.yml:1285`](../../data/MX_Mexicali_2025_ULI.yml#L1285)):
+**Configuration** ([`MX_Mexicali_2025_ULI.yml:1295`](../../data/MX_Mexicali_2025_ULI.yml#L1295)):
 
 ```yaml
 - variable: sp_walk_nearest_node_blue_space
+  goalposts: {min: 60, max: 100}  # the ladder, 60 beyond 1.5 km to 100 within 200 m
   domains: [ambient_environment]
   transform: {steps: [[200, 100], [500, 90], [1000, 80], [1500, 60]], beyond: 60}
   group: {es: 'Espacios azules naturales disponibles', en: 'Available natural blue spaces'}
@@ -90,16 +91,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Sample point variable | Transform | Goalposts (scale scored) | inf – sup | skew / kurt. / tied | Flags |
+|  | Sample point variable | Transform | Goalposts (scale scored) | observed range | skew / kurt. / tied | Flags |
 |---|---|---|---|---|---|---|
-| `uli` | sp_walk_nearest_node_blue_space | stepped ladder | 56.9 · 76.9 · 96.9 | 60.0 – 100.0 | −0.01 / −1.37 / 36.7% | none |
-| `uli_plain` | sp_walk_nearest_node_blue_space | stepped ladder | 56.9 · 76.9 · 96.9 | 60.0 – 100.0 | −0.01 / −1.37 / 36.7% | none |
+| `uli` | sp_walk_nearest_node_blue_space | stepped ladder | 60.0 · 80.0 · 100.0 | 60.0 – 100.0 | −0.01 / −1.37 / 36.7% | none |
+| `uli_plain` | sp_walk_nearest_node_blue_space | stepped ladder | 60.0 · 80.0 · 100.0 | 60.0 – 100.0 | −0.01 / −1.37 / 36.7% | none |
+
+*Goalposts: min · reference (their midpoint, which scores 50) · max (R11). Observed range: the lowest and highest values over the sample points (`inf`, `sup`), for comparison. Skewness measures how lopsided the values are (0 when symmetrical); kurtosis, how common extreme values are (0 for a bell curve); and tied, the share of points sharing the most common value. Flags: `skewed` where skewness is above 2 or below −2 and kurtosis above 3.5; `tied` where at least 90% of points share one value. The steepness sets how sharply soft access falls around the threshold (R10).*
 
 ## Recalculation (Reimagina Urbano)
 
-A destination added or removed, or a change to the pedestrian network, changes `d` only at points whose nearest destination changes: a multi-source Dijkstra from the affected destinations, limited to 1,500 m, taking the minimum with the previous distance, suffices.
+A destination added or removed, or a change to the pedestrian network, changes the distance only at points whose nearest destination changes: a multi-source Dijkstra from the affected destinations, limited to 1,500 m, taking the minimum with the previous distance, suffices.
 
-With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.
+With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.
 
 ## Results
 

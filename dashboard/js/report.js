@@ -21,7 +21,8 @@ import { activePanes, state } from './state.js';
 import { getLang, label, number, t } from './strings.js';
 import { say } from './text.js';
 import {
-  modificationNote, referenceOf, shareOf, shareText,
+  isAbsolute, modificationNote, referenceOf, scoreText, shareOf, shareText,
+  weightText,
 } from './uli.js';
 
 const attr = (text) => String(text === undefined || text === null ? '' : text)
@@ -33,25 +34,24 @@ function numeric(value) {
   return Number.isFinite(n) ? n : null;
 }
 
-/** Points from the reference, signed. */
-function signed(value, reference, digits = 1) {
-  if (value === null) return '–';
-  const d = value - reference;
-  const size = number(Math.abs(d), digits);
-  if (Number(Math.abs(d).toFixed(digits)) === 0) return size;
-  return `${d > 0 ? '+' : '−'}${size}`;
-}
-
-/** A bar about the reference, as the profile's list draws it. */
-function bar(value, reference, reach, colour) {
+/**
+ * A bar as the profile's list draws it: on the 0-100 scale, from 0 to the
+ * score; otherwise about the reference, at the middle.
+ */
+function bar(value, structure, reach, colour) {
   if (value === null) return '<span class="rbar"></span>';
-  const at = (v) => ((Math.max(-reach, Math.min(reach, v - reference)) + reach)
-    / (2 * reach)) * 100;
-  const left = Math.min(at(value), 50);
-  const width = Math.abs(at(value) - 50);
+  const absolute = isAbsolute(structure);
+  const reference = referenceOf(structure);
+  const at = (v) => (absolute ? Math.max(0, Math.min(100, v))
+    : ((Math.max(-reach, Math.min(reach, v - reference)) + reach)
+      / (2 * reach)) * 100);
+  const origin = absolute ? 0 : 50;
+  const left = Math.min(at(value), origin);
+  const width = Math.abs(at(value) - origin);
   return `<span class="rbar"><i style="left:${left.toFixed(1)}%;width:${
     width.toFixed(1)}%;background:${attr(colour.fill || '#9a948c')};border-color:${
-    attr(colour.stroke || colour.fill || '#9a948c')}"></i><b></b></span>`;
+    attr(colour.stroke || colour.fill || '#9a948c')}"></i>${
+    absolute ? '' : '<b></b>'}</span>`;
 }
 
 /** Wait for every image in an element to load (or fail), briefly. */
@@ -87,11 +87,11 @@ function domainTable(structure, subject, references, reference) {
     const domainValue = domain.column ? valueOf(subject, domain.column) : null;
     const head = `<tr class="rdomain">
       <th>${swatch}${attr(label(domain.label, domain.name))}${weighted
-  ? ` <small>×${number(domain.weight, 1)}</small>` : ''}</th>
-      <td>${bar(domainValue, reference, reach, colour)}</td>
-      <td class="num">${signed(domainValue, reference)}</td>
-      ${references.map((ref) => `<td class="num">${signed(
-    domain.column ? valueOf(ref, domain.column) : null, reference)}</td>`).join('')}
+  ? ` <small>${weightText(domain.weight)}</small>` : ''}</th>
+      <td>${bar(domainValue, structure, reach, colour)}</td>
+      <td class="num">${scoreText(structure, domainValue)}</td>
+      ${references.map((ref) => `<td class="num">${scoreText(structure, 
+    domain.column ? valueOf(ref, domain.column) : null)}</td>`).join('')}
     </tr>`;
     const items = domain.indicators.filter((i) => i.column || i.dropped)
       .map((indicator) => {
@@ -108,23 +108,22 @@ function domainTable(structure, subject, references, reference) {
         if (indicator.dropped) notes.push(t('profileExcluded'));
         if (inactive) notes.push(t('profileInactive'));
         if (weighted && indicator.weight !== 1) {
-          notes.push(indicator.weight > 0
-            ? `×${number(indicator.weight, 1)}` : t('uliWeightExcluded'));
+          notes.push(weightText(indicator.weight));
         }
         return `<tr class="rindicator">
           <th>${attr(label(indicator.label, indicator.id))}<small>${
   attr(notes.filter(Boolean).join(' · '))}</small></th>
-          <td>${bar(v, reference, reach, colour)}</td>
-          <td class="num">${signed(v, reference)}</td>
-          ${references.map((ref) => `<td class="num">${signed(
-    scored(ref), reference)}</td>`)
+          <td>${bar(v, structure, reach, colour)}</td>
+          <td class="num">${scoreText(structure, v)}</td>
+          ${references.map((ref) => `<td class="num">${scoreText(structure, 
+    scored(ref))}</td>`)
     .join('')}
         </tr>`;
       }).join('');
     return head + items;
   }).join('');
   return `<table class="rtable">
-    <thead><tr><th></th><th>${attr(t('reportScore'))}</th>
+    <thead><tr><th></th><th>${attr(t(isAbsolute(structure) ? 'reportScore100' : 'reportScore'))}</th>
       <th class="num">${attr(subject.name)}</th>${heads}</tr></thead>
     <tbody>${rows}</tbody></table>`;
 }
@@ -207,7 +206,7 @@ export async function printReport(app) {
   const date = new Date().toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-AU',
     { year: 'numeric', month: 'long', day: 'numeric' });
   const comparisons = others.map((ref) => `<li>${attr(ref.name)}: <b>${
-    signed(numeric(ref.values[structure.columns.index]), reference)}</b></li>`).join('');
+    scoreText(structure, numeric(ref.values[structure.columns.index]))}</b></li>`).join('');
 
   const element = document.getElementById('report');
   element.style.setProperty('--core', core);
@@ -220,9 +219,9 @@ export async function printReport(app) {
     </header>
     <section class="rsummary">
       <div class="rscore">
-        <span class="rbig">${signed(index, reference)}</span>
-        <span class="rsub">${attr(t('reportScore'))}</span>
-        <span class="rsub">${attr(t('profileMean'))} ${signed(mean, reference)} −
+        <span class="rbig">${scoreText(structure, index)}</span>
+        <span class="rsub">${attr(t(isAbsolute(structure) ? 'reportScore100' : 'reportScore'))}</span>
+        <span class="rsub">${attr(t('profileMean'))} ${scoreText(structure, mean)} −
           ${attr(t('profilePenalty'))} ${penalty === null ? '–' : number(penalty, 1)}</span>
       </div>
       <div class="rsettings">
@@ -231,7 +230,8 @@ export async function printReport(app) {
     ? ` — <em>${attr(t('uliExploratoryHelp'))}</em>` : ''}`
     : attr(unmodified)}</p>
         ${comparisons ? `<ul>${comparisons}</ul>` : ''}
-        <p class="rnote">${attr(t('profileReference'))}</p>
+        <p class="rnote">${attr(t(isAbsolute(structure)
+    ? 'profileScale100' : 'profileReference'))}</p>
       </div>
     </section>
     <section class="rprofile">${profile ? profile.outerHTML : ''}</section>

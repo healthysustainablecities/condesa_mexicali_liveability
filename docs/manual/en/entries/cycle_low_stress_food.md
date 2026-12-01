@@ -52,18 +52,19 @@
 
 ## Method: theory
 
-1. Cycling network classified by level of traffic stress (LTS 1–4) and restricted to low-stress links (LTS ≤ 2) where cycling or walking the bike is permitted (R6).
-2. Distance along that network to the nearest destination, `d` (R2), searched to 5,000 m.
-3. Soft access (R10): `t = 1,500 m`, `k = 5`; no value → 0. Then R11–R13.
+1. Cycling network classified by level of traffic stress (LTS 1–4) and restricted to low-stress links (LTS 1 or 2) where cycling or walking the bike is permitted (R6).
+2. Distance along that network to the nearest destination (R2), searched to 5,000 m.
+3. Soft access (R10), with threshold = 1,500 m and steepness = 5; a point with no value scores 0. Then R11–R13.
 
 ## Method: practice
 
-**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R6. Level of traffic stress and the low-stress cycling network](../03_recipes.md#r6), [R2. Network distance to the nearest destination, censored](../03_recipes.md#r2), [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14)
+**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R6. Level of traffic stress and the low-stress cycling network](../03_recipes.md#r6), [R2. Network distance to the nearest destination, censored](../03_recipes.md#r2), [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14)
 
-**Configuration** ([`MX_Mexicali_2025_ULI.yml:1440`](../../data/MX_Mexicali_2025_ULI.yml#L1440)):
+**Configuration** ([`MX_Mexicali_2025_ULI.yml:1459`](../../data/MX_Mexicali_2025_ULI.yml#L1459)):
 
 ```yaml
 - variable: sp_cycle_safe_nearest_node_fresh_food_pooled
+  goalposts: {min: 0, max: 1}
   name: cycle_low_stress_food
   domains: [safety, mobility_transport, built_environment]
   transform: {soft_threshold: 1500}
@@ -90,16 +91,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Sample point variable | Transform | Goalposts (scale scored) | inf – sup | skew / kurt. / tied | Flags |
+|  | Sample point variable | Transform | Goalposts (scale scored) | observed range | skew / kurt. / tied | Flags |
 |---|---|---|---|---|---|---|
-| `uli` | sp_cycle_safe_nearest_node_fresh_food_pooled | soft access, 1,500 m threshold, k = 5 | 0.059 · 0.555 · 1.052 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | none |
-| `uli_plain` | sp_cycle_safe_nearest_node_fresh_food_pooled | soft access, 1,500 m threshold, k = 5 | 0.059 · 0.555 · 1.052 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | none |
+| `uli` | sp_cycle_safe_nearest_node_fresh_food_pooled | soft access, 1,500 m threshold, steepness 5 | 0.000 · 0.500 · 1.000 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | none |
+| `uli_plain` | sp_cycle_safe_nearest_node_fresh_food_pooled | soft access, 1,500 m threshold, steepness 5 | 0.000 · 0.500 · 1.000 | 0.000 – 0.993 | −0.34 / −1.76 / 28.6% | none |
+
+*Goalposts: min · reference (their midpoint, which scores 50) · max (R11). Observed range: the lowest and highest values over the sample points (`inf`, `sup`), for comparison. Skewness measures how lopsided the values are (0 when symmetrical); kurtosis, how common extreme values are (0 for a bell curve); and tied, the share of points sharing the most common value. Flags: `skewed` where skewness is above 2 or below −2 and kurtosis above 3.5; `tied` where at least 90% of points share one value. The steepness sets how sharply soft access falls around the threshold (R10).*
 
 ## Recalculation (Reimagina Urbano)
 
 Reclassifying a link's LTS (for example, a new protected cycle lane) changes the low-stress subnetwork; distances must be recomputed for points connected through that link.
 
-With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.
+With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.
 
 ## Results
 

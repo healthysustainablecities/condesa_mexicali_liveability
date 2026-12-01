@@ -51,18 +51,19 @@
 
 ## Method: theory
 
-1. Straight-line distance from each sample point to the nearest station, `d` (R5), searched to 75 km; beyond it, no value.
-2. Soft access (R10): `s(d) = 1 / (1 + exp(k·(d − t)/t))`, `t = 3,000 m`, `k = 5`; no value → 0.
+1. Straight-line distance from each sample point to the nearest station (R5), searched to 75 km; beyond it, no value.
+2. Soft access (R10): `access = 1 / (1 + exp(steepness × (distance − threshold) / threshold))`, with threshold = 3,000 m and steepness = 5; a point with no value scores 0.
 3. AMPI normalisation (R11), aggregation (R12) and areas (R13).
 
 ## Method: practice
 
-**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R5. Straight-line catchments](../03_recipes.md#r5), [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14)
+**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R5. Straight-line catchments](../03_recipes.md#r5), [R10. Transforms: soft thresholds and stepped ladders](../03_recipes.md#r10), [R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14)
 
-**Configuration** ([`MX_Mexicali_2025_ULI.yml:1423`](../../data/MX_Mexicali_2025_ULI.yml#L1423)):
+**Configuration** ([`MX_Mexicali_2025_ULI.yml:1441`](../../data/MX_Mexicali_2025_ULI.yml#L1441)):
 
 ```yaml
 - variable: sp_euclid_dist_imip_fire_station
+  goalposts: {min: 0, max: 1}
   name: fire_3km
   domains: [safety, mobility_transport, built_environment]
   transform: {soft_threshold: 3000}
@@ -85,16 +86,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Sample point variable | Transform | Goalposts (scale scored) | inf – sup | skew / kurt. / tied | Flags |
+|  | Sample point variable | Transform | Goalposts (scale scored) | observed range | skew / kurt. / tied | Flags |
 |---|---|---|---|---|---|---|
-| `uli` | sp_euclid_dist_imip_fire_station | soft access, 3,000 m threshold, k = 5 | 0.096 · 0.592 · 1.089 | 0.000 – 0.993 | −0.53 / −1.28 / 0.1% | none |
-| `uli_plain` | sp_euclid_dist_imip_fire_station | soft access, 3,000 m threshold, k = 5 | 0.096 · 0.592 · 1.089 | 0.000 – 0.993 | −0.53 / −1.28 / 0.1% | none |
+| `uli` | sp_euclid_dist_imip_fire_station | soft access, 3,000 m threshold, steepness 5 | 0.000 · 0.500 · 1.000 | 0.000 – 0.993 | −0.53 / −1.28 / 0.1% | none |
+| `uli_plain` | sp_euclid_dist_imip_fire_station | soft access, 3,000 m threshold, steepness 5 | 0.000 · 0.500 · 1.000 | 0.000 – 0.993 | −0.53 / −1.28 / 0.1% | none |
+
+*Goalposts: min · reference (their midpoint, which scores 50) · max (R11). Observed range: the lowest and highest values over the sample points (`inf`, `sup`), for comparison. Skewness measures how lopsided the values are (0 when symmetrical); kurtosis, how common extreme values are (0 for a bell curve); and tied, the share of points sharing the most common value. Flags: `skewed` where skewness is above 2 or below −2 and kurtosis above 3.5; `tied` where at least 90% of points share one value. The steepness sets how sharply soft access falls around the threshold (R10).*
 
 ## Recalculation (Reimagina Urbano)
 
-A new station changes `d` at points nearer it than any other: `d = min(d_previous, straight-line distance to the new station)`.
+A new station changes the distance at points nearer it than any other: the new distance is the smaller of the previous distance and the straight-line distance to the new station.
 
-With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.
+With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.
 
 ## Results
 

@@ -52,12 +52,13 @@
 
 ## Método: práctica
 
-**Recetas:** [R1. Puntos de muestra y red peatonal](../03_recipes.md#r1), [R7. Vinculación de indicadores preparados externamente](../03_recipes.md#r7), [R11. Normalización: el Índice Ajustado de Mazziotta–Pareto (AMPI)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas congeladas y recálculo de un escenario](../03_recipes.md#r14)
+**Recetas:** [R1. Puntos de muestra y red peatonal](../03_recipes.md#r1), [R7. Vinculación de indicadores preparados externamente](../03_recipes.md#r7), [R11. Normalización: metas fijas (el Índice Ajustado de Mazziotta–Pareto)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas fijas y recálculo de un escenario](../03_recipes.md#r14)
 
-**Configuración** ([`MX_Mexicali_2025_ULI.yml:1390`](../../data/MX_Mexicali_2025_ULI.yml#L1390)):
+**Configuración** ([`MX_Mexicali_2025_ULI.yml:1406`](../../data/MX_Mexicali_2025_ULI.yml#L1406)):
 
 ```yaml
 - variable: sp_ext_block_perimeter_m
+  goalposts: {min: 400, max: 2000}  # judgement, metres: a 100 m block to a superblock
   name: block_size
   domains: [built_environment, mobility_transport, safety]
   polarity: negative
@@ -83,16 +84,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Variable en puntos de muestra | Transformación | Metas (escala puntuada) | inf – sup | asim. / curt. / empates | Alertas |
+|  | Variable en puntos de muestra | Transformación | Metas (escala puntuada) | rango observado | asim. / curt. / empates | Alertas |
 |---|---|---|---|---|---|---|
-| `uli` | sp_ext_block_perimeter_m | tal cual | −3,860 · 856 · 5,572 | 101 – 9,533 | 3.67 / 20.36 / 0.2% | skewed |
-| `uli_plain` | sp_ext_block_perimeter_m | tal cual | −3,860 · 856 · 5,572 | 101 – 9,533 | 3.67 / 20.36 / 0.2% | skewed |
+| `uli` | sp_ext_block_perimeter_m | tal cual | 400 · 1,200 · 2,000 | 101 – 9,533 | 3.67 / 20.36 / 0.2% | skewed |
+| `uli_plain` | sp_ext_block_perimeter_m | tal cual | 400 · 1,200 · 2,000 | 101 – 9,533 | 3.67 / 20.36 / 0.2% | skewed |
+
+*Metas: mín. · referencia (su punto medio, que puntúa 50) · máx. (R11). Rango observado: los valores más bajo y más alto en los puntos de muestra (`inf`, `sup`), como comparación. La asimetría (*skewness*) mide qué tan cargados hacia un lado están los valores (0 si son simétricos); la curtosis (*kurtosis*), qué tan frecuentes son los valores extremos (0 para una curva de campana); y los empates, la parte de los puntos que comparten el valor más común. Alertas: `skewed` cuando la asimetría es mayor que 2 o menor que −2 y la curtosis de 3.5; `tied` cuando al menos 90% de los puntos comparten un valor. La pendiente fija qué tan bruscamente cae el acceso suave alrededor del umbral (R10).*
 
 ## Recálculo (Reimagina Urbano)
 
 El valor viene de un paquete de trabajo externo: un escenario (p. ej., más vegetación) sustituye el valor del área y se replica a sus puntos de muestra.
 
-Con las metas congeladas del archivo de parámetros (`Ref`, `Mín.`, `Máx.`, R14), una nueva puntuación es `r = 100 ± 60·(x − Ref)/(Máx. − Mín.)` sin volver a resolver metas; el dominio y el índice se recalculan con R12 y se resta 100. Así un escenario se compara con la línea base en la misma escala.
+Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo valor se mantiene entre ellas y se puntúa `70 + 60 × (valor − mín) / (máx − mín)` donde mayor es mejor, o `130 − 60 × (valor − mín) / (máx − mín)` donde menor es mejor; el dominio y el índice se recalculan con R12 y se reportan de 0 a 100 (`(puntuación − 70) / 0.6`). Como las metas no cambian, un escenario se compara con la línea base en la misma escala, y ninguna otra área se mueve.
 
 ## Resultados
 

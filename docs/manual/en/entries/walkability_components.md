@@ -7,8 +7,8 @@ The ULI's walkability follows the GHSCI walkability index (Frank et al. 2010), w
 - **Daily living within 300 m** (`sp_walk_dl_300`): the sum of binary access within 300 m to a fresh food market, a convenience store (both from OpenStreetMap) and a public transport stop (IMIP or OpenStreetMap); 0 to 3. If any of the three is missing, the score is missing.
 - **Neighbourhood population density** (`sp_local_nh_avg_pop_density`): for each node, the unweighted mean population density (persons/km²) of the 100 m cells containing any node reachable within 1,000 m along the network; interpolated to each point by its position along the edge.
 - **Neighbourhood intersection density** (`sp_local_nh_avg_intersection_density`): likewise, with intersections per km² (OSMnx consolidated intersections, 12 m tolerance).
-- **Walkability** (`sp_walk_idx_300`): `W = z(DL) + z(population density) + z(intersection density)`, z-scores using the sample standard deviation over all urban sample points with a value.
-- **Walkability attenuated by thermal comfort** (`sp_walk_idx_300_tm`): `percentile_rank(W)·(1 − 0.5·h′)`, where `h′` is the daytime mean UTCI re-scaled from 30 to 50 °C and clipped to 0–1. The percentile rank averages ties and runs from 0 to 1.
+- **Walkability** (`sp_walk_idx_300`): the sum of the standard scores of daily living, population density and intersection density. A standard score is a value's distance from the average of all urban sample points with a value, measured in (sample) standard deviations.
+- **Walkability attenuated by thermal comfort** (`sp_walk_idx_300_tm`): `walkability rank × (1 − 0.5 × heat discomfort)`. The walkability rank is the share of urban points no more walkable, from 0 to 1 (ties share their average rank). Heat discomfort is the daytime mean UTCI on a scale that is 0 at 30 °C and 1 at 50 °C, held within that range. 0.5 is the heat weight: the most that heat can take away.
 
 | Sample point variable | Area variable (measured value) | Description | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|---|---|

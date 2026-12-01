@@ -4,12 +4,14 @@
 index: uli_plain
 method: ampi
 phenomenon: positive
-reference: mean
+reference: midpoint
 outliers: none
-centre: 0.0
+centre: 100.0
+clip: true
+scale: 0-100
 units: 154239
 frames: 1
-created: '2026-09-26T09:17:06'
+created: '2026-12-01T22:23:22'
 indicators:
   heat_exposure:
     variable: sp_urban_heat_exposure_index
@@ -26,7 +28,7 @@ indicators:
       flags: []
     inf: 0.0
     sup: 100.0
-    reference: 47.44627695806763
+    reference: 50.0
     min: 0.0
     max: 100.0
   heat_sensitivity:
@@ -44,7 +46,7 @@ indicators:
       flags: []
     inf: 0.4818058749923573
     sup: 81.24593710159593
-    reference: 58.327211101222176
+    reference: 50.0
     min: 0.0
     max: 100.0
   adaptive_capability:
@@ -63,7 +65,7 @@ indicators:
       - skewed
     inf: 0.0
     sup: 30.26991733440773
-    reference: 21.656660402406285
+    reference: 50.0
     min: 0.0
     max: 100.0
   thermal_comfort:
@@ -81,9 +83,9 @@ indicators:
       flags: []
     inf: 40.831452813395416
     sup: 46.85334128418499
-    reference: 44.94920852940297
-    min: 41.938264294008185
-    max: 47.96015276479776
+    reference: 40.0
+    min: 30.0
+    max: 50.0
   blue_space:
     variable: sp_walk_nearest_node_blue_space
     domain: ambient_environment
@@ -109,9 +111,9 @@ indicators:
       flags: []
     inf: 60.0
     sup: 100.0
-    reference: 76.90311788847178
-    min: 56.90311788847178
-    max: 96.90311788847178
+    reference: 80.0
+    min: 60.0
+    max: 100.0
   vegetation:
     variable: sp_ext_ndvi
     domain: ambient_environment
@@ -129,9 +131,9 @@ indicators:
       - skewed
     inf: -0.03065905006982947
     sup: 0.6356256505945227
-    reference: 0.08205078140815114
-    min: -0.25109156892402495
-    max: 0.41519313174032724
+    reference: 0.15
+    min: 0.0
+    max: 0.3
   parks:
     variable: sp_walk_nearest_node_public_open_space_any
     domain: ambient_environment
@@ -150,9 +152,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.29945993558324807
-    min: -0.19719363895460956
-    max: 0.7961135101211056
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   lpugs:
     variable: sp_access_large_public_green_space_score
     domain: ambient_environment
@@ -171,9 +173,9 @@ indicators:
       - tied
     inf: 0.0
     sup: 1.0
-    reference: 0.08052438099313403
-    min: -0.419475619006866
-    max: 0.580524380993134
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   major_roads:
     variable: sp_ext_major_road_length_300m
     domain: ambient_environment
@@ -190,9 +192,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 8368.148827244653
-    reference: 1755.572494484005
-    min: -2428.5019191383217
-    max: 5939.6469081063315
+    reference: 2000.0
+    min: 0.0
+    max: 4000.0
   walkability:
     variable: sp_walk_idx_300
     domain: built_environment
@@ -210,9 +212,9 @@ indicators:
       flags: []
     inf: -8.877227446067428
     sup: 11.097045395851868
-    reference: -2.506079838779391e-16
-    min: -9.987136420959647
-    max: 9.987136420959647
+    reference: 0.0
+    min: -6.0
+    max: 6.0
   block_size:
     variable: sp_ext_block_perimeter_m
     domain: built_environment
@@ -231,9 +233,9 @@ indicators:
       - skewed
     inf: 101.1749057476112
     sup: 9533.464131078006
-    reference: 856.1011965532088
-    min: -3860.0434161119883
-    max: 5572.245809218406
+    reference: 1200.0
+    min: 400.0
+    max: 2000.0
   police_2km:
     variable: sp_euclid_dist_imip_police_station
     domain: safety
@@ -253,9 +255,9 @@ indicators:
       flags: []
     inf: 2.4612779805557402e-08
     sup: 0.9931388812295173
-    reference: 0.6114529718240155
-    min: 0.11488354351564672
-    max: 1.1080224001323842
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   fire_3km:
     variable: sp_euclid_dist_imip_fire_station
     domain: safety
@@ -275,9 +277,9 @@ indicators:
       flags: []
     inf: 2.7287432700064835e-06
     sup: 0.9931615574128941
-    reference: 0.5923220450537796
-    min: 0.09574263071896755
-    max: 1.0889014593885917
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   cycle_low_stress_food:
     variable: sp_cycle_safe_nearest_node_fresh_food_pooled
     domain: safety
@@ -297,9 +299,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.5552770655229721
-    min: 0.058623490985114435
-    max: 1.0519306400608297
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   public_transport:
     variable: sp_walk_nearest_node_pt_any
     domain: mobility_transport
@@ -318,9 +320,9 @@ indicators:
       - skewed
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.06398093519729565
-    min: -0.432672639340562
-    max: 0.5606345097351533
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   fresh_food:
     variable: sp_walk_nearest_node_denue_fresh_food
     domain: social_infrastructure
@@ -340,9 +342,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.405360811346281
-    min: -0.09129276319157664
-    max: 0.9020143858841386
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   div_fresh_food_500m:
     variable: sp_walk_diversity_fresh_food_500m
     domain: social_infrastructure
@@ -360,9 +362,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.8714392773956556
-    reference: 0.2689934823354317
-    min: -0.16672615636239613
-    max: 0.7047131210332596
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   convenience:
     variable: sp_walk_nearest_node_denue_food_retail
     domain: social_infrastructure
@@ -382,9 +384,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.6753476935458197
-    min: 0.17869411900796206
-    max: 1.1720012680836773
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   petrol_250m:
     variable: sp_walk_beyond_denue_petrol_station_250m
     domain: social_infrastructure
@@ -404,9 +406,9 @@ indicators:
       - tied
     inf: 0.0
     sup: 1.0
-    reference: 0.9211742814722605
-    min: 0.42117428147226055
-    max: 1.4211742814722605
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   primary_school:
     variable: sp_walk_nearest_node_denue_primary_school
     domain: social_infrastructure
@@ -424,9 +426,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.16639731329974303
-    min: -0.3302562612381146
-    max: 0.6630508878376007
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   div_education_500m:
     variable: sp_walk_diversity_education_500m
     domain: social_infrastructure
@@ -442,9 +444,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 1.0
-    reference: 0.2679468922747573
-    min: -0.23205310772524268
-    max: 0.7679468922747573
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   primary_healthcare:
     variable: sp_walk_nearest_node_denue_primary_healthcare
     domain: social_infrastructure
@@ -462,9 +464,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.13895185237022986
-    min: -0.35770172216762774
-    max: 0.6356054269080875
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   div_health_500m:
     variable: sp_walk_diversity_health_care_500m
     domain: social_infrastructure
@@ -480,9 +482,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 1.0000000000000002
-    reference: 0.3095305681533698
-    min: -0.1904694318466303
-    max: 0.80953056815337
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   care_support:
     variable: sp_walk_nearest_node_denue_care_support
     domain: social_infrastructure
@@ -500,9 +502,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9931954322050458
-    reference: 0.1607237551081758
-    min: -0.3358739609943471
-    max: 0.6573214712106987
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   div_care_500m:
     variable: sp_walk_diversity_care_500m
     domain: social_infrastructure
@@ -519,9 +521,9 @@ indicators:
       - skewed
     inf: 0.0
     sup: 0.9999999999999998
-    reference: 0.060170253908071854
-    min: -0.43982974609192804
-    max: 0.5601702539080717
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   ccr_any:
     variable: sp_walk_nearest_node_denue_ccr_any
     domain: social_infrastructure
@@ -539,9 +541,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9933071490757153
-    reference: 0.4195471698710655
-    min: -0.07710640466679214
-    max: 0.9162007444089231
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   div_ccr_500m:
     variable: sp_walk_diversity_community_culture_recreation_500m
     domain: social_infrastructure
@@ -557,9 +559,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 0.9874459037230883
-    reference: 0.16266175839561495
-    min: -0.3310611934659292
-    max: 0.656384710257159
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   manufacturing_1000m:
     variable: sp_walk_access_denue_manufacturing_1000m
     domain: economic_development
@@ -577,9 +579,9 @@ indicators:
       - tied
     inf: 0.0
     sup: 1.0
-    reference: 0.9345236937480145
-    min: 0.4345236937480145
-    max: 1.4345236937480146
+    reference: 0.5
+    min: 0.0
+    max: 1.0
   job_diversity:
     variable: sp_ext_economic_sector_diversity
     domain: economic_development
@@ -595,9 +597,9 @@ indicators:
       flags: []
     inf: 0.0
     sup: 1.0000000000000002
-    reference: 0.26394832726433515
-    min: -0.23605167273566496
-    max: 0.7639483272643353
+    reference: 0.5
+    min: 0.0
+    max: 1.0
 domains:
   ambient_environment: 1.0
   built_environment: 1.0

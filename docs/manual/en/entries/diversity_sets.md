@@ -2,7 +2,7 @@
 
 [← Back to contents](../README.md)
 
-Each diversity set declares its sub-types as SQL filters on the destinations layer. The number of sub-types `k` is fixed, so that scores are comparable between areas. The table reproduces the configuration.
+Each diversity set declares its sub-types as SQL filters on the destinations layer. The number of sub-types is fixed, so that scores are comparable between areas. The table reproduces the configuration.
 
 | Set | Sub-type | Filter (SQL) |
 |---|---|---|

@@ -5,7 +5,8 @@
 // in ghsci.py), and of the Adapted Urban Liveability Framework's figure (the
 // Conceptual model button).  From the centre outwards:
 //
-//   the core         the index, as points above or below the reference
+//   the core         the index: on the 0-100 scale, its score; otherwise
+//                    points above or below the reference
 //   domain labels    the framework's domains, around the core, each placed
 //                    at the centre of the indicators it counts (spread apart
 //                    where they would collide)
@@ -24,9 +25,12 @@
 // Hovering a petal gives the indicator's own value too (metres, per cent,
 // degrees): the population-weighted average over the region or area.
 //
-// Every score is shown as points from the reference (0), the study area's
-// average of each indicator over its sample points.  A region's
-// or area's values are population-weighted averages of its sample points'.
+// On the 0-100 scale (`scale: '0-100'`) every score is shown as it is, 0 at
+// a floor and 100 at a target, and petals grow outward from 0.  Otherwise
+// every score is shown as points from the reference (0), the study area's
+// average of each indicator over its sample points, and petals grow outward
+// or inward from the reference ring.  A region's or area's values are
+// population-weighted averages of its sample points'.
 //
 // Each indicator takes an equal share of the circle; with importance weights
 // of the reader's own, its share follows its weight.  An indicator counting
@@ -51,8 +55,8 @@ import { state } from './state.js';
 import { integer, label, number, t } from './strings.js';
 import { say } from './text.js';
 import {
-  indicatorsOf, isVariant, referenceOf, shareOf, shareText, variantFor,
-  walkabilityOptions, weightsNote,
+  baselineOf, indicatorsOf, isAbsolute, isVariant, referenceOf, scoreText as uliScore,
+  shareOf, shareText, variantFor, walkabilityOptions, weightsNote,
 } from './uli.js';
 
 const S = 440; // the viewBox is square
@@ -140,12 +144,6 @@ export function signed(value, digits = 1) {
   const text = number(size, digits);
   if (Number(size.toFixed(digits)) === 0) return text;
   return `${value > 0 ? '+' : '−'}${text}`;
-}
-
-/** A score as points from the reference: +3.9. */
-function scoreText(value, reference) {
-  if (value === null) return t('noData');
-  return signed(value - reference);
 }
 
 /**
@@ -379,18 +377,17 @@ function stripRow(who, columns, scale, negative) {
   const other = mean === null ? index : mean;
   const low = Math.min(index, other);
   const high = Math.max(index, other);
-  // in points from the reference: the penalty is a difference already
-  const ref = scale.reference;
+  // as scores are read (the penalty is a difference already)
   const sum = mean === null
-    ? `<strong>${signed(index - ref)}</strong>`
-    : `${signed(mean - ref)} ${negative ? '+' : '−'} ${
-      number(penalty || 0, 1)} = <strong>${signed(index - ref)}</strong>`;
+    ? `<strong>${scale.text(index)}</strong>`
+    : `${scale.text(mean)} ${negative ? '+' : '−'} ${
+      number(penalty || 0, 1)} = <strong>${scale.text(index)}</strong>`;
   return `${name}
     <span class="strip-bar">
       <span class="strip-fill" style="width:${at(low).toFixed(1)}%"></span>
       <span class="strip-penalty" style="left:${at(low).toFixed(1)}%;width:${
   (at(high) - at(low)).toFixed(1)}%"></span>
-      <b style="left:${at(scale.reference).toFixed(1)}%"></b>
+      ${scale.absolute ? '' : `<b style="left:${at(scale.reference).toFixed(1)}%"></b>`}
     </span>
     <span class="strip-sum" title="${attr(`${number(index, 1)}`)}">${sum}</span>`;
 }
@@ -412,10 +409,10 @@ function domainList(domains, focus, subject, references, scale, mapped, lenses, 
   describe) {
   const at = (v) => ((clamp(v, scale.lo, scale.hi) - scale.lo)
     / (scale.hi - scale.lo)) * 100;
-  const mid = at(scale.reference);
+  const mid = at(scale.origin);
   const valueOf = (who, column) => numeric(((who || {}).values || {})[column]);
   const compare = (column) => [subject, ...references].map((who) =>
-    `${who.name}: ${scoreText(valueOf(who, column), scale.reference)}`).join(' · ');
+    `${who.name}: ${scale.score(valueOf(who, column))}`).join(' · ');
   return domains.map((domain) => {
     const colour = domain.colour;
     const swatch = colour
@@ -434,7 +431,7 @@ function domainList(domains, focus, subject, references, scale, mapped, lenses, 
       <span class="node" ${swatch}></span>
       <span class="domain-name">${attr(label(domain.label, domain.key))}
         <span class="comp-note">${attr(note)}</span></span>
-      <span class="comp-value">${value === null ? '' : signed(value - scale.reference)}</span>
+      <span class="comp-value">${value === null ? '' : scale.text(value)}</span>
     </li>`;
     if (!open) return head;
     // each member's part of the domain: its weight times its share here
@@ -482,7 +479,7 @@ function domainList(domains, focus, subject, references, scale, mapped, lenses, 
         <span>${attr(label(indicator.label, indicator.id))} ${lensChip(indicator.lens, lenses)}${
   notes.length ? `<span class="comp-note">${attr(notes.join(' · '))}</span>` : ''}</span>
         <span class="comp-bar">${bar}<b style="left:${mid.toFixed(1)}%"></b></span>
-        <span class="comp-value">${v === null ? '–' : signed(v - scale.reference)}</span>
+        <span class="comp-value">${scale.text(v)}</span>
       </li>`;
     }).join('');
     return head + rows;
@@ -737,6 +734,10 @@ export function renderProfile(
   }
   const mode = options.mode || 'select';
   const reference = referenceOf(structure);
+  // on the 0-100 scale, petals grow from 0 on a fixed scale; otherwise from
+  // the reference, on a scale wide enough for what is shown
+  const absolute = isAbsolute(structure);
+  const origin = baselineOf(structure);
   const columns = structure.columns;
   const negative = structure.phenomenon === 'negative';
   const core = (colourOf(structure.colour) || {}).fill || CORE;
@@ -795,8 +796,17 @@ export function renderProfile(
   for (const domain of scored) {
     if (domain.column) own.push(valueOf(subject, domain.column));
   }
-  const [lo, hi] = bounds(own, context, reference);
-  const scale = { lo, hi, reference };
+  const [lo, hi] = absolute ? [0, 100] : bounds(own, context, reference);
+  const scale = {
+    lo,
+    hi,
+    reference,
+    origin,
+    absolute,
+    // a score as read, '–' where missing; and as a tooltip says it
+    text: (v, digits = 1) => uliScore(structure, v, digits),
+    score: (v) => (v === null ? t('noData') : uliScore(structure, v)),
+  };
   // the tracks, one per domain scored, and the petals beyond them
   const trackRadius = (k) => R_TRACK + k * TRACK_STEP;
   const R_IN = trackRadius(Math.max(scored.length - 1, 0)) + TRACK_W / 2 + TRACK_CLEAR;
@@ -837,8 +847,9 @@ export function renderProfile(
     </pattern></defs>`];
   svg.push(`<circle class="grid limit" cx="${C}" cy="${C}" r="${R_OUT}"></circle>`);
   svg.push(`<circle class="grid" cx="${C}" cy="${C}" r="${R_IN.toFixed(2)}"></circle>`);
-  svg.push(`<circle class="ring" cx="${C}" cy="${C}" r="${
-    radius(reference).toFixed(2)}"></circle>`);
+  // the reference ring; on the 0-100 scale, a plain ring at 50
+  svg.push(`<circle class="${absolute ? 'grid' : 'ring'}" cx="${C}" cy="${C}" r="${
+    radius(absolute ? 50 : reference).toFixed(2)}"></circle>`);
   const names = new Map(domains.map((d) => [d.key, label(d.label, d.key)]));
 
   // the petals
@@ -866,7 +877,7 @@ export function renderProfile(
       const reason = label(indicator.inactive_reason, t('profileInactive'));
       const tip = `${name}${rawTip} · ${reason}`;
       svg.push(`<path class="petal inactive${focusClass}" d="${wedge(
-        radius(reference) - 5, radius(reference) + 5, a0, a1,
+        radius(origin) - (absolute ? 0 : 5), radius(origin) + (absolute ? 10 : 5), a0, a1,
       )}" style="fill:url(#${hatch})" ${common}
         data-tip="${attr(tip)}"></path>`);
       return;
@@ -874,14 +885,14 @@ export function renderProfile(
     const setAside = weighted && (!((Number(indicator.weight) || 0) > 0)
       || indicator.memberOf.every((m) => setAsideDomain(m.key)));
     const value = valueOf(subject, indicator.column);
-    const tip = [`${name}: ${scoreText(value, reference)}${rawTip}`]
+    const tip = [`${name}: ${scale.score(value)}${rawTip}`]
       .concat(references.map((ref) =>
-        `${ref.name}: ${scoreText(valueOf(ref, indicator.column), reference)}`))
+        `${ref.name}: ${scale.score(valueOf(ref, indicator.column))}`))
       .join(' · ') + weightTip;
     svg.push(`<path class="petal${mapped === indicator.column ? ' focus' : ''}${
-      value !== null && value < reference ? ' below' : ''}${
+      !absolute && value !== null && value < reference ? ' below' : ''}${
       setAside ? ' set-aside' : ''}${focusClass}" d="${wedge(
-      radius(reference), radius(value === null ? reference : value), a0, a1,
+      radius(origin), radius(value === null ? origin : value), a0, a1,
     )}" style="fill:${classColour(value)}" ${common}
       data-tip="${attr(tip)}"></path>`);
     if (beyond(value)) {
@@ -910,7 +921,7 @@ export function renderProfile(
       const [x, y] = xy(radius(v), mid + offset);
       svg.push(`<circle class="marker${ref.pane ? ' compare' : ''}${focusClass}" cx="${
         x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.8" data-domains="${attr(member)}"
-        data-tip="${attr(`${ref.name}: ${scoreText(v, reference)}`)}"></circle>`);
+        data-tip="${attr(`${ref.name}: ${scale.score(v)}`)}"></circle>`);
     });
   });
 
@@ -929,7 +940,7 @@ export function renderProfile(
     const aside = setAsideDomain(domain.key) ? ' set-aside' : '';
     const domainValue = domain.column ? valueOf(subject, domain.column) : null;
     const domainTip = `${label(domain.label, domain.key)}: ${
-      scoreText(domainValue, reference)}`;
+      scale.score(domainValue)}`;
     const domainAttrs = `data-key="${attr(domain.key)}" data-kind="domain"
       data-column="${attr(domain.column || '')}"`;
     const members = new Set(domain.petals.map((i) => i.id));
@@ -954,7 +965,7 @@ export function renderProfile(
       <circle cx="${nx.toFixed(2)}" cy="${ny.toFixed(2)}" r="${NODE_R}"
         fill="${colour ? colour.fill : '#fff'}" stroke="${stroke}"></circle>
       <text x="${nx.toFixed(2)}" y="${(ny + 3).toFixed(2)}" text-anchor="middle">${
-  domainValue === null ? '' : signed(domainValue - reference, 0)}</text></g>`);
+  domainValue === null ? '' : scale.text(domainValue, 0)}</text></g>`);
 
     // the label, between the core and the domain's circle, shrunk to fit
     const lines = wrapLabel(label(domain.label, domain.key));
@@ -973,8 +984,11 @@ export function renderProfile(
   });
   svg.push(...nodes, ...labels);
 
-  // the scale, in points from the reference, in the gap at the top
-  for (const [v, text] of [[reference, '0'], [hi, signed(hi - reference, 0)]]) {
+  // the scale, in the gap at the top: 0, 50 and 100, or points from the
+  // reference
+  const ticks = absolute ? [[0, '0'], [50, '50'], [100, '100']]
+    : [[reference, '0'], [hi, signed(hi - reference, 0)]];
+  for (const [v, text] of ticks) {
     const [tx, ty] = xy(radius(v) + 1, -Math.PI / 2);
     svg.push(`<text class="tick" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}"
       text-anchor="middle">${text}</text>`);
@@ -985,11 +999,11 @@ export function renderProfile(
   const indexValue = valueOf(subject, columns.index);
   svg.push(`<g class="centre${mapped === columns.index ? ' focus' : ''}"
     data-kind="index" data-column="${attr(columns.index)}"
-    data-tip="${attr(`${t('profileAll')} · ${scoreText(indexValue, reference)}`)}">
+    data-tip="${attr(`${t('profileAll')} · ${scale.score(indexValue)}`)}">
     <circle cx="${C}" cy="${C}" r="${R_CORE - 2}" fill="#F3F7FF"
       stroke="${core}" stroke-width="3"></circle>
     <text class="centre-value" x="${C}" y="${C + 3}" text-anchor="middle"
-      fill="${core}">${indexValue === null ? '–' : signed(indexValue - reference)}</text>
+      fill="${core}">${scale.text(indexValue)}</text>
     <text class="centre-label" x="${C}" y="${C + 12}" text-anchor="middle">${
   attr(t('profileIndex'))}</text></g>`);
 
@@ -1007,7 +1021,7 @@ export function renderProfile(
       ${chart}${strip}`;
   } else {
     // a region read against its own average sits on the ring by construction
-    const self = subject.kind === 'region' && !references.length
+    const self = !absolute && subject.kind === 'region' && !references.length
       && indexValue !== null && Math.abs(indexValue - reference) < 2;
     const clear = subject.kind === 'area'
       ? `<button class="profile-chip" data-action="clear">${
@@ -1049,7 +1063,7 @@ export function renderProfile(
       </div>
       <div class="profile-chart-wrap">${chart}${cog}</div>
       ${self ? `<div class="profile-note profile-self">${attr(t('profileSelf'))}</div>` : ''}
-      <div class="profile-note">${attr(t('profileReference'))} · ${
+      <div class="profile-note">${attr(t(absolute ? 'profileScale100' : 'profileReference'))} · ${
   attr(t('profileHint'))}</div>
       <div class="profile-note" title="${attr(t('profilePenaltyHelp'))}">${
   attr(t('profileMean'))} ${negative ? '+' : '−'} ${attr(t('profilePenalty'))} = ${

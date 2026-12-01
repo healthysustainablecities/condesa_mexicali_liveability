@@ -11,6 +11,7 @@
 // canvas, no SVG clip path, and it follows a resized or scrolled target.
 
 import { getLang, t } from './strings.js';
+import { isAbsolute } from './uli.js';
 
 const SEEN = 'dashboardTourSeen';
 const PAD = 6;
@@ -31,6 +32,9 @@ function steps(app) {
 }
 
 function allSteps(app) {
+  // read when the step is shown, after its `before` has shown the index: how
+  // petals are read depends on the scale its scores are on
+  const absolute = () => Boolean(app.resolved && isAbsolute(app.resolved.composite));
   return [
     {
       title: { es: 'Explorador de indicadores', en: 'Indicator explorer' },
@@ -51,29 +55,41 @@ function allSteps(app) {
         en: 'The Urban Liveability Index',
       },
       text: {
-        es: 'El gráfico sigue el modelo conceptual: el índice al centro, luego '
+        get es() {
+          const petalsEs = absolute()
+            ? 'Un pétalo crece hacia fuera con la puntuación del indicador, '
+              + 'de 0 (un piso) a 100 (una meta)'
+            : 'Un pétalo crece hacia fuera del anillo punteado (0, la referencia) '
+              + 'donde el indicador supera su promedio, y hacia dentro donde queda '
+              + 'por debajo';
+          return ('El gráfico sigue el modelo conceptual: el índice al centro, luego '
           + 'los dominios y, hacia fuera, un pétalo por indicador, del color '
-          + 'de su dominio. Un pétalo crece hacia fuera del anillo punteado '
-          + '(0, la referencia) donde el indicador supera su promedio, y hacia '
-          + 'dentro donde queda por debajo; pase el cursor para ver el valor '
+          + 'de su dominio. {petals}; pase el cursor para ver el valor '
           + 'del indicador en sus unidades. Haga clic en un pétalo para '
           + 'mapearlo, en un dominio para ver sus componentes, o '
           + 'en un área del mapa para ver su propio perfil. La franja inferior '
           + 'muestra por qué el índice no es un simple promedio: se resta una '
           + 'penalización cuando los dominios están desequilibrados. Debajo, '
           + 'elija la caminabilidad con o sin atenuación por confort térmico; '
-          + 'el engranaje abre la configuración.',
-        en: 'The chart follows the conceptual model: the index at the centre, '
+          + 'el engranaje abre la configuración.').replace('{petals}', petalsEs);
+        },
+        get en() {
+          const petalsEn = absolute()
+            ? 'A petal grows outward with the indicator’s score, from 0 '
+              + '(a floor) to 100 (a target)'
+            : 'A petal grows outward from the dashed ring (0, the reference) '
+              + 'where the indicator does better than its average, and inward '
+              + 'where it falls short';
+          return ('The chart follows the conceptual model: the index at the centre, '
           + 'then the domains and, outwards, one petal per indicator, in its '
-          + 'domain’s colour. A petal grows outward from the dashed ring (0, '
-          + 'the reference) where the indicator does better than its average, '
-          + 'and inward where it falls short; hover to see the indicator’s '
+          + 'domain’s colour. {petals}; hover to see the indicator’s '
           + 'value in its own units. Click a petal to '
           + 'map it, a domain to see its components, or an area on the map to '
           + 'see its own profile. The strip below shows why the index is not a '
           + 'simple average: a penalty is subtracted when the domains are out '
           + 'of balance. Beneath it, choose walkability with or without '
-          + 'thermal comfort attenuation; the cog opens the settings.',
+          + 'thermal comfort attenuation; the cog opens the settings.').replace('{petals}', petalsEn);
+        },
       },
       before: () => app.showFeatured(),
     },

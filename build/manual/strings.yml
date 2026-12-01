@@ -129,7 +129,7 @@ table:
   share: {es: Parte, en: Share}
   effective: {es: Peso efectivo, en: Effective weight}
   scored_as: {es: Se puntúa como, en: Scored as}
-  min_ref_max: {es: 'Mín. · Ref. · Máx.', en: 'Min · Ref · Max'}
+  min_ref_max: {es: 'mín. · referencia · máx.', en: 'min · reference · max'}
   variable: {es: Variable, en: Variable}
   entry: {es: Entrada, en: Entry}
   description: {es: Descripción, en: Description}
@@ -189,79 +189,81 @@ summary:
     es: 'Entre manzanas, la mitad central de la población vive donde el valor va de {p25} a {p75} (mediana {p50}); entre los lotes de Condesa, de {lp25} a {lp75} (mediana {lp50}).'
     en: 'Across manzanas, the middle half of the population live where the value ranges from {p25} to {p75} (median {p50}); across Condesa''s lots, from {lp25} to {lp75} (median {lp50}).'
 
-# Method templates by kind of indicator.  {t} threshold, {k} slope,
+# Method templates by kind of indicator.  {t} threshold, {k} steepness,
 # {variable} sample point variable, {area} area column.
 kinds:
   soft_walk:
     theory:
       es: |
-        1. Distancia por la red peatonal desde cada punto de muestra al destino más cercano, `d` (R2), censurada en la banda mayor buscada (1,500 m): un punto sin destino a esa distancia queda sin valor.
-        2. Puntuación de acceso suave (R10): `s(d) = 1 / (1 + exp(k·(d − t)/t))`, con `t = {t}` y `k = {k}`; `s = 0.5` en el umbral, ≈ 0.99 junto al destino, ≈ 0.007 a `2t`; sin valor → `s = 0`.
-        3. Normalización AMPI (R11) de `s` con las metas de la región de estudio, luego agregación por dominio e índice (R12) y a áreas (R13).
+        1. Distancia por la red peatonal desde cada punto de muestra al destino más cercano (R2), censurada en la banda mayor buscada (1,500 m): un punto sin destino a esa distancia queda sin valor.
+        2. Puntuación de acceso suave (R10), una curva en forma de S que vale 0.5 en el umbral: `acceso = 1 / (1 + exp(pendiente × (distancia − umbral) / umbral))`, con umbral = {t} y pendiente = {k} (qué tan bruscamente cae el acceso alrededor del umbral). Vale ≈ 0.99 junto al destino y ≈ 0.007 al doble del umbral; un punto sin valor puntúa 0.
+        3. Normalización AMPI (R11) de la puntuación de acceso con metas fijas de 0 y 1, luego agregación por dominio e índice (R12) y a áreas (R13).
       en: |
-        1. Distance along the pedestrian network from each sample point to the nearest destination, `d` (R2), censored at the largest band searched (1,500 m): a point with no destination within it has no value.
-        2. Soft access score (R10): `s(d) = 1 / (1 + exp(k·(d − t)/t))`, with `t = {t}` and `k = {k}`; `s = 0.5` at the threshold, ≈ 0.99 beside the destination, ≈ 0.007 at `2t`; no value → `s = 0`.
-        3. AMPI normalisation (R11) of `s` against the study region's goalposts, then aggregation to domains and index (R12) and to areas (R13).
+        1. Distance along the pedestrian network from each sample point to the nearest destination (R2), censored at the largest band searched (1,500 m): a point with no destination within it has no value.
+        2. Soft access score (R10), an S-shaped curve that is 0.5 at the threshold: `access = 1 / (1 + exp(steepness × (distance − threshold) / threshold))`, with threshold = {t} and steepness = {k} (how sharply access falls around the threshold). It is ≈ 0.99 beside the destination and ≈ 0.007 at twice the threshold; a point with no value scores 0.
+        3. AMPI normalisation (R11) of the access score against fixed goalposts of 0 and 1, then aggregation to domains and index (R12) and to areas (R13).
   steps_walk:
     theory:
       es: |
-        1. Distancia por la red peatonal al destino más cercano, `d` (R2), censurada en 1,500 m.
+        1. Distancia por la red peatonal al destino más cercano (R2), censurada en 1,500 m.
         2. Escala escalonada (R10): {steps}; sin valor (nada a 1,500 m) → {beyond}.
         3. Normalización AMPI (R11), agregación (R12) y áreas (R13).
       en: |
-        1. Distance along the pedestrian network to the nearest destination, `d` (R2), censored at 1,500 m.
+        1. Distance along the pedestrian network to the nearest destination (R2), censored at 1,500 m.
         2. Stepped ladder (R10): {steps}; no value (nothing within 1,500 m) → {beyond}.
         3. AMPI normalisation (R11), aggregation (R12) and areas (R13).
   soft_euclid:
     theory:
       es: |
-        1. Distancia en línea recta desde cada punto de muestra a la estación más cercana, `d` (R5), buscada hasta {max_distance}; más allá, sin valor.
-        2. Acceso suave (R10): `s(d) = 1 / (1 + exp(k·(d − t)/t))`, `t = {t}`, `k = {k}`; sin valor → 0.
+        1. Distancia en línea recta desde cada punto de muestra a la estación más cercana (R5), buscada hasta {max_distance}; más allá, sin valor.
+        2. Acceso suave (R10): `acceso = 1 / (1 + exp(pendiente × (distancia − umbral) / umbral))`, con umbral = {t} y pendiente = {k}; un punto sin valor puntúa 0.
         3. Normalización AMPI (R11), agregación (R12) y áreas (R13).
       en: |
-        1. Straight-line distance from each sample point to the nearest station, `d` (R5), searched to {max_distance}; beyond it, no value.
-        2. Soft access (R10): `s(d) = 1 / (1 + exp(k·(d − t)/t))`, `t = {t}`, `k = {k}`; no value → 0.
+        1. Straight-line distance from each sample point to the nearest station (R5), searched to {max_distance}; beyond it, no value.
+        2. Soft access (R10): `access = 1 / (1 + exp(steepness × (distance − threshold) / threshold))`, with threshold = {t} and steepness = {k}; a point with no value scores 0.
         3. AMPI normalisation (R11), aggregation (R12) and areas (R13).
   soft_cycle:
     theory:
       es: |
-        1. Red ciclista clasificada por nivel de estrés del tráfico (LTS 1–4) y restringida a tramos de bajo estrés (LTS ≤ 2) donde se permite circular en bicicleta o empujarla (R6).
-        2. Distancia por esa red al destino más cercano, `d` (R2), buscada hasta 5,000 m.
-        3. Acceso suave (R10): `t = {t}`, `k = {k}`; sin valor → 0. Luego R11–R13.
+        1. Red ciclista clasificada por nivel de estrés del tráfico (LTS 1–4) y restringida a tramos de bajo estrés (LTS 1 o 2) donde se permite circular en bicicleta o empujarla (R6).
+        2. Distancia por esa red al destino más cercano (R2), buscada hasta 5,000 m.
+        3. Acceso suave (R10), con umbral = {t} y pendiente = {k}; un punto sin valor puntúa 0. Luego R11–R13.
       en: |
-        1. Cycling network classified by level of traffic stress (LTS 1–4) and restricted to low-stress links (LTS ≤ 2) where cycling or walking the bike is permitted (R6).
-        2. Distance along that network to the nearest destination, `d` (R2), searched to 5,000 m.
-        3. Soft access (R10): `t = {t}`, `k = {k}`; no value → 0. Then R11–R13.
+        1. Cycling network classified by level of traffic stress (LTS 1–4) and restricted to low-stress links (LTS 1 or 2) where cycling or walking the bike is permitted (R6).
+        2. Distance along that network to the nearest destination (R2), searched to 5,000 m.
+        3. Soft access (R10), with threshold = {t} and steepness = {k}; a point with no value scores 0. Then R11–R13.
   beyond_walk:
     theory:
       es: |
-        1. Distancia por la red peatonal a la gasolinera más cercana, `d` (R2).
-        2. Indicador binario de lejanía (R3, `direction: avoid`): `b = 1` si `d > {d} m` o no hay gasolinera en la distancia buscada; `b = 0` si está a {d} m o menos.
-        3. En áreas, el porcentaje de puntos con `b = 1`. Normalización AMPI (R11), agregación (R12) y áreas (R13).
+        1. Distancia por la red peatonal a la gasolinera más cercana (R2).
+        2. Indicador binario de lejanía (R3, `direction: avoid`): vale 1 si la gasolinera más cercana está a más de {d} m o no hay ninguna en la distancia buscada, y 0 si está a {d} m o menos.
+        3. En áreas, el porcentaje de puntos que valen 1. Normalización AMPI (R11), agregación (R12) y áreas (R13).
       en: |
-        1. Distance along the pedestrian network to the nearest petrol station, `d` (R2).
-        2. Binary distance-from indicator (R3, `direction: avoid`): `b = 1` if `d > {d} m` or none was found within the distance searched; `b = 0` if one lies within {d} m.
-        3. For areas, the percentage of points with `b = 1`. AMPI normalisation (R11), aggregation (R12) and areas (R13).
+        1. Distance along the pedestrian network to the nearest petrol station (R2).
+        2. Binary distance-from indicator (R3, `direction: avoid`): 1 if the nearest petrol station is more than {d} m away or none was found within the distance searched, and 0 if one lies within {d} m.
+        3. For areas, the percentage of points scoring 1. AMPI normalisation (R11), aggregation (R12) and areas (R13).
   banded_walk:
     theory:
       es: |
-        1. Distancia por la red peatonal al destino más cercano, `d` (R2).
-        2. Acceso binario (R3): `a = 1` si `d ≤ {d} m`, si no `a = 0` (incluye nada encontrado). Se usa el acceso binario porque la búsqueda a 1,500 m no se extiende lo bastante más allá de {d} m para un umbral suave.
+        1. Distancia por la red peatonal al destino más cercano (R2).
+        2. Acceso binario (R3): 1 si el destino más cercano está a {d} m o menos, y 0 si no (incluido no encontrar ninguno). Se usa el acceso binario porque la búsqueda a 1,500 m no se extiende lo bastante más allá de {d} m para un umbral suave.
         3. En áreas, el porcentaje de puntos con acceso. Normalización AMPI (R11), agregación (R12) y áreas (R13).
       en: |
-        1. Distance along the pedestrian network to the nearest destination, `d` (R2).
-        2. Binary access (R3): `a = 1` if `d ≤ {d} m`, otherwise `a = 0` (including nothing found). Binary access is used because the 1,500 m search does not extend far enough beyond {d} m for a soft threshold.
+        1. Distance along the pedestrian network to the nearest destination (R2).
+        2. Binary access (R3): 1 if the nearest destination lies within {d} m, and 0 otherwise (including when none was found). Binary access is used because the 1,500 m search does not extend far enough beyond {d} m for a soft threshold.
         3. For areas, the percentage of points with access. AMPI normalisation (R11), aggregation (R12) and areas (R13).
   diversity:
     theory:
       es: |
-        1. Para cada uno de los `k = {k_groups}` subtipos del conjunto «{set}» ({groups}), el número de destinos distintos alcanzables a 500 m por la red peatonal, `c_g` (R4).
-        2. Entropía de Shannon normalizada: `p_g = c_g / Σc`, `H = −Σ p_g·ln p_g / ln k`, de 0 (un subtipo o ninguno) a 1 (todos por igual). `k` es el número de subtipos configurados, no el de los presentes.
-        3. Normalización AMPI (R11), agregación (R12) y áreas (R13).
+        1. Para cada uno de los {k_groups} subtipos del conjunto «{set}» ({groups}), el número de destinos distintos alcanzables a 500 m por la red peatonal (R4).
+        2. La proporción de cada subtipo es su conteo dividido entre el total de todos los subtipos.
+        3. Diversidad, la entropía de Shannon normalizada, que mide qué tan parejo se reparte lo alcanzable entre los subtipos: `diversidad = −suma(proporción × ln proporción) / ln({k_groups})`, de 0 (un subtipo o ninguno) a 1 (todos por igual). Se divide entre el número de subtipos configurados ({k_groups}), no el de los presentes.
+        4. Normalización AMPI (R11), agregación (R12) y áreas (R13).
       en: |
-        1. For each of the `k = {k_groups}` sub-types of the set "{set}" ({groups}), the number of distinct destinations reachable within 500 m along the pedestrian network, `c_g` (R4).
-        2. Normalised Shannon entropy: `p_g = c_g / Σc`, `H = −Σ p_g·ln p_g / ln k`, from 0 (one sub-type or none) to 1 (every sub-type equally). `k` is the number of configured sub-types, not the number present.
-        3. AMPI normalisation (R11), aggregation (R12) and areas (R13).
+        1. For each of the {k_groups} sub-types of the set "{set}" ({groups}), the number of distinct destinations reachable within 500 m along the pedestrian network (R4).
+        2. Each sub-type's proportion is its count divided by the total over all sub-types.
+        3. Diversity, the normalised Shannon entropy, which measures how evenly what is reachable spreads across the sub-types: `diversity = −sum(proportion × ln proportion) / ln({k_groups})`, from 0 (one sub-type or none) to 1 (every sub-type equally). It divides by the number of sub-types configured ({k_groups}), not the number present.
+        4. AMPI normalisation (R11), aggregation (R12) and areas (R13).
   linked:
     theory:
       es: |
@@ -295,15 +297,17 @@ kinds:
   walkability:
     theory:
       es: |
-        1. Vida cotidiana a 300 m: `DL = a_mercado + a_conveniencia + a_transporte` (acceso binario a 300 m, R3; destinos de OpenStreetMap y paradas IMIP/OSM).
-        2. Caminabilidad: `W = z(DL) + z(densidad de población) + z(densidad de intersecciones)`, puntuaciones z sobre todos los puntos de muestra urbanos (R9).
-        3. Atenuación por confort térmico (R9): `W_tm = rango_percentil(W) · (1 − λ·h′)`, con `λ = {lambda}` y `h′ = clip((UTCI − {low})/({high} − {low}), 0, 1)` con el UTCI diurno medio (°C).
-        4. Normalización AMPI (R11) de `W_tm`, agregación (R12) y áreas (R13). En la variante sin atenuación (`uli_plain`) se usa `W` y el confort térmico se puntúa aparte.
+        1. Vida cotidiana a 300 m: cuántos de tres destinos (mercado de alimentos frescos, tienda de conveniencia, parada de transporte público) tienen uno a 300 m, de 0 a 3 (acceso binario, R3; destinos de OpenStreetMap y paradas IMIP/OSM).
+        2. Caminabilidad (R9): la suma de las puntuaciones estándar de la vida cotidiana, la densidad de población y la densidad de intersecciones. Una puntuación estándar dice a cuántas desviaciones estándar por encima o por debajo del promedio de todos los puntos de muestra urbanos está un valor.
+        3. Incomodidad térmica (R9): el UTCI diurno medio (°C) en una escala que vale 0 a {low} °C y 1 a {high} °C, limitada a ese intervalo.
+        4. Caminabilidad con calor (R9): `rango de caminabilidad × (1 − peso del calor × incomodidad térmica)`, con peso del calor = {lambda}. El rango de caminabilidad es la parte de los puntos urbanos que no son más caminables (de 0 a 1); el peso del calor es lo máximo que el calor puede quitar.
+        5. Normalización AMPI (R11) de la caminabilidad con calor, agregación (R12) y áreas (R13). En la variante sin atenuación (`uli_plain`) se usa la caminabilidad sin calor y el confort térmico se puntúa aparte.
       en: |
-        1. Daily living within 300 m: `DL = a_market + a_convenience + a_transport` (binary access within 300 m, R3; OpenStreetMap destinations and IMIP/OSM stops).
-        2. Walkability: `W = z(population density) + z(intersection density) + z(DL)`, z-scores over all urban sample points (R9).
-        3. Thermal comfort attenuation (R9): `W_tm = percentile_rank(W) · (1 − λ·h′)`, with `λ = {lambda}` and `h′ = clip((UTCI − {low})/({high} − {low}), 0, 1)` from the daytime mean UTCI (°C).
-        4. AMPI normalisation (R11) of `W_tm`, aggregation (R12) and areas (R13). In the unattenuated variant (`uli_plain`) `W` is used and thermal comfort is scored separately.
+        1. Daily living within 300 m: how many of three destinations (fresh food market, convenience store, public transport stop) have one within 300 m, from 0 to 3 (binary access, R3; OpenStreetMap destinations and IMIP/OSM stops).
+        2. Walkability (R9): the sum of the standard scores of daily living, population density and intersection density. A standard score says how many standard deviations a value lies above or below the average of all urban sample points.
+        3. Heat discomfort (R9): the daytime mean UTCI (°C) on a scale that is 0 at {low} °C and 1 at {high} °C, held within that range.
+        4. Walkability in heat (R9): `walkability rank × (1 − heat weight × heat discomfort)`, with heat weight = {lambda}. The walkability rank is the share of urban points no more walkable (0 to 1); the heat weight is the most that heat can take away.
+        5. AMPI normalisation (R11) of walkability in heat, aggregation (R12) and areas (R13). In the unattenuated variant (`uli_plain`) walkability without heat is used and thermal comfort is scored separately.
   utci:
     theory:
       es: |
@@ -317,23 +321,23 @@ kinds:
 
 recalculation:
   common:
-    es: 'Con las metas congeladas del archivo de parámetros (`Ref`, `Mín.`, `Máx.`, R14), una nueva puntuación es `r = 100 ± 60·(x − Ref)/(Máx. − Mín.)` sin volver a resolver metas; el dominio y el índice se recalculan con R12 y se resta 100. Así un escenario se compara con la línea base en la misma escala.'
-    en: 'With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.'
+    es: 'Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo valor se mantiene entre ellas y se puntúa `70 + 60 × (valor − mín) / (máx − mín)` donde mayor es mejor, o `130 − 60 × (valor − mín) / (máx − mín)` donde menor es mejor; el dominio y el índice se recalculan con R12 y se reportan de 0 a 100 (`(puntuación − 70) / 0.6`). Como las metas no cambian, un escenario se compara con la línea base en la misma escala, y ninguna otra área se mueve.'
+    en: 'With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.'
   weights:
-    es: 'Para una herramienta que recalcula manzanas o lotes con pesos elegidos por el usuario, R15 propone puntuar cada indicador contra metas fijas (un piso y una meta, no el promedio de la región de estudio) y reportar en una escala de 0 a 100. Los pesos se aplican solo a los seis dominios, la fórmula no cambia, y R15 incluye un ejemplo resuelto, una implementación de referencia y valores de prueba.'
-    en: 'For a tool that recalculates manzanas or lots with weights the user chooses, R15 proposes scoring each indicator against fixed goalposts (a floor and a target, not the study region average) and reporting on a 0–100 scale. Weights apply to the six domains only, the formula is unchanged, and R15 gives a worked example, a reference implementation and test values.'
+    es: 'Una herramienta que recalcula manzanas o lotes con pesos elegidos por el usuario puntúa cada área a partir de sus promedios, con las mismas metas fijas (R15). Los pesos se aplican solo a los seis dominios, la fórmula no cambia, y R15 incluye un ejemplo resuelto, una implementación de referencia y valores de prueba.'
+    en: 'A tool that recalculates manzanas or lots with weights the user chooses scores each area from its averages, against the same fixed goalposts (R15). Weights apply to the six domains only, the formula is unchanged, and R15 gives a worked example, a reference implementation and test values.'
   network:
-    es: 'Un destino nuevo o retirado, o un cambio en la red peatonal, cambia `d` solo en los puntos cuyo destino más cercano cambia: basta un Dijkstra multi-origen desde los destinos afectados, limitado a 1,500 m, tomando el mínimo con la distancia previa.'
-    en: 'A destination added or removed, or a change to the pedestrian network, changes `d` only at points whose nearest destination changes: a multi-source Dijkstra from the affected destinations, limited to 1,500 m, taking the minimum with the previous distance, suffices.'
+    es: 'Un destino nuevo o retirado, o un cambio en la red peatonal, cambia la distancia solo en los puntos cuyo destino más cercano cambia: basta un Dijkstra multi-origen desde los destinos afectados, limitado a 1,500 m, tomando el mínimo con la distancia previa.'
+    en: 'A destination added or removed, or a change to the pedestrian network, changes the distance only at points whose nearest destination changes: a multi-source Dijkstra from the affected destinations, limited to 1,500 m, taking the minimum with the previous distance, suffices.'
   euclid:
-    es: 'Una estación nueva cambia `d` en los puntos más cercanos a ella que a cualquier otra: `d = min(d_previa, distancia euclidiana a la nueva estación)`.'
-    en: 'A new station changes `d` at points nearer it than any other: `d = min(d_previous, straight-line distance to the new station)`.'
+    es: 'Una estación nueva cambia la distancia en los puntos más cercanos a ella que a cualquier otra: la nueva distancia es la menor entre la distancia previa y la distancia en línea recta a la nueva estación.'
+    en: 'A new station changes the distance at points nearer it than any other: the new distance is the smaller of the previous distance and the straight-line distance to the new station.'
   cycle:
     es: 'Reclasificar el LTS de un tramo (p. ej., una ciclovía protegida nueva) cambia la subred de bajo estrés; hay que recalcular las distancias de los puntos conectados a ese tramo.'
     en: 'Reclassifying a link''s LTS (for example, a new protected cycle lane) changes the low-stress subnetwork; distances must be recomputed for points connected through that link.'
   diversity:
-    es: 'Un destino nuevo suma 1 a `c_g` de su subtipo en los puntos a 500 m o menos por la red; la entropía se recalcula en esos puntos.'
-    en: 'A new destination adds 1 to its sub-type''s `c_g` at points within 500 m along the network; entropy is recomputed at those points.'
+    es: 'Un destino nuevo suma 1 al conteo de su subtipo en los puntos a 500 m o menos por la red; la diversidad se recalcula en esos puntos.'
+    en: 'A new destination adds 1 to its sub-type''s count at points within 500 m along the network; diversity is recomputed at those points.'
   linked:
     es: 'El valor viene de un paquete de trabajo externo: un escenario (p. ej., más vegetación) sustituye el valor del área y se replica a sus puntos de muestra.'
     en: 'The value comes from an external work package: a scenario (for example, more vegetation) replaces the area''s value, which is replicated to its sample points.'
@@ -341,8 +345,8 @@ recalculation:
     es: 'Los subíndices GUHVI se normalizan dentro de la región con sus propios mínimos y máximos; un escenario debe usar los mismos mínimos y máximos de la línea base para no reescalar toda la ciudad.'
     en: 'GUHVI sub-indices are normalised within the region by their own minima and maxima; a scenario must use the baseline''s minima and maxima so as not to re-scale the whole city.'
   walkability:
-    es: 'La caminabilidad usa puntuaciones z y rangos percentiles sobre todos los puntos; para un escenario, fije la media y la desviación estándar de cada componente y la distribución de `W` de la línea base (de la tabla `sample_points_walkability` y sus insumos en la base de datos), para que solo cambien los puntos afectados. Estos valores no se publican en los archivos de resultados: hay que extraerlos de la base de datos.'
-    en: 'Walkability uses z-scores and percentile ranks over all points; for a scenario, freeze each component''s baseline mean and standard deviation and the baseline distribution of `W` (from the `sample_points_walkability` table and its inputs in the database), so that only the affected points change. These values are not published in the results files: they must be extracted from the database.'
+    es: 'La caminabilidad usa puntuaciones estándar y rangos sobre todos los puntos (R9); para un escenario, fije la media y la desviación estándar de cada componente y la distribución de la caminabilidad de la línea base (de la tabla `sample_points_walkability` y sus insumos en la base de datos), para que solo cambien los puntos afectados. Estos valores no se publican en los archivos de resultados: hay que extraerlos de la base de datos.'
+    en: 'Walkability uses standard scores and ranks over all points (R9); for a scenario, freeze each component''s baseline mean and standard deviation and the baseline distribution of walkability (from the `sample_points_walkability` table and its inputs in the database), so that only the affected points change. These values are not published in the results files: they must be extracted from the database.'
 
 polarity_words:
   positive: {es: mayor, en: higher}

@@ -8,8 +8,8 @@
 | Equipo del proyecto | Carl Higgs (RMIT University), Eugen Resendiz, Juan Ernesto Díaz Noguez y el equipo del Tecnológico de Monterrey |
 | Financiamiento | Tecnológico de Monterrey, 2026 |
 | Software | Global Healthy and Sustainable City Indicators (GHSCI) 4.15.2 (entorno 4.15.0), rama `mexicali` ([`01a8c2a`](https://github.com/healthysustainablecities/global-indicators/tree/01a8c2a518736200121bc23b5db7554f727d6c23)) |
-| Ejecución del análisis | 2026-09-26; metas del índice resueltas el 2026-09-26 a partir de 154,239 puntos de muestra |
-| Manual generado | 2026-12-01, a partir del repositorio del ULI en `4e2dba3` |
+| Ejecución del análisis | 2026-09-26; metas del índice resueltas el 2026-12-01 a partir de 154,239 puntos de muestra |
+| Manual generado | 2026-12-01, a partir del repositorio del ULI en `e000327` |
 | Estado | Borrador para revisión del equipo del proyecto. El texto en español es un borrador para revisión de Eugen Resendiz y Juan Ernesto Díaz Noguez; donde el registro de indicadores da la justificación solo en inglés, esta edición marca su traducción como preliminar. |
 | Licencia | Este manual (texto, mapas y tablas): [CC BY 4.0](../LICENSE.md). El código que lo genera y el resto del repositorio: MIT. Los conjuntos de datos de insumo conservan sus propias licencias ([Anexo D](D_datasets.md)), y los mapas y valores derivados de ellos siguen sujetos a esos términos cuando imponen condiciones (por ejemplo, el UTCI se modeló con el terreno FABDEM, CC BY-NC-SA 4.0). |
 

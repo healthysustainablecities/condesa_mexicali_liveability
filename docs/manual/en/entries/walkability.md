@@ -75,19 +75,21 @@
 
 ## Method: theory
 
-1. Daily living within 300 m: `DL = a_market + a_convenience + a_transport` (binary access within 300 m, R3; OpenStreetMap destinations and IMIP/OSM stops).
-2. Walkability: `W = z(population density) + z(intersection density) + z(DL)`, z-scores over all urban sample points (R9).
-3. Thermal comfort attenuation (R9): `W_tm = percentile_rank(W) · (1 − λ·h′)`, with `λ = 0.5` and `h′ = clip((UTCI − 30)/(50 − 30), 0, 1)` from the daytime mean UTCI (°C).
-4. AMPI normalisation (R11) of `W_tm`, aggregation (R12) and areas (R13). In the unattenuated variant (`uli_plain`) `W` is used and thermal comfort is scored separately.
+1. Daily living within 300 m: how many of three destinations (fresh food market, convenience store, public transport stop) have one within 300 m, from 0 to 3 (binary access, R3; OpenStreetMap destinations and IMIP/OSM stops).
+2. Walkability (R9): the sum of the standard scores of daily living, population density and intersection density. A standard score says how many standard deviations a value lies above or below the average of all urban sample points.
+3. Heat discomfort (R9): the daytime mean UTCI (°C) on a scale that is 0 at 30 °C and 1 at 50 °C, held within that range.
+4. Walkability in heat (R9): `walkability rank × (1 − heat weight × heat discomfort)`, with heat weight = 0.5. The walkability rank is the share of urban points no more walkable (0 to 1); the heat weight is the most that heat can take away.
+5. AMPI normalisation (R11) of walkability in heat, aggregation (R12) and areas (R13). In the unattenuated variant (`uli_plain`) walkability without heat is used and thermal comfort is scored separately.
 
 ## Method: practice
 
-**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R2. Network distance to the nearest destination, censored](../03_recipes.md#r2), [R3. Banded access, and distance from a disamenity](../03_recipes.md#r3), [R9. Walkability, and its attenuation by thermal comfort](../03_recipes.md#r9), [R11. Normalisation: the Adjusted Mazziotta–Pareto Index (AMPI)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Frozen goalposts and recalculating a scenario](../03_recipes.md#r14)
+**Recipes:** [R1. Sample points and the pedestrian network](../03_recipes.md#r1), [R2. Network distance to the nearest destination, censored](../03_recipes.md#r2), [R3. Banded access, and distance from a disamenity](../03_recipes.md#r3), [R9. Walkability, and its attenuation by thermal comfort](../03_recipes.md#r9), [R11. Normalisation: fixed goalposts (the Adjusted Mazziotta–Pareto Index)](../03_recipes.md#r11), [R12. Aggregation: domains, shared indicators and the index](../03_recipes.md#r12), [R13. From sample points to areas](../03_recipes.md#r13), [R14. Fixed goalposts and recalculating a scenario](../03_recipes.md#r14)
 
-**Configuration** ([`MX_Mexicali_2025_ULI.yml:1368`](../../data/MX_Mexicali_2025_ULI.yml#L1368)):
+**Configuration** ([`MX_Mexicali_2025_ULI.yml:1383`](../../data/MX_Mexicali_2025_ULI.yml#L1383)):
 
 ```yaml
 - variable: sp_walk_idx_300_tm
+  goalposts: {min: 0, max: 1}  # a rank within Mexicali: relative by construction
   name: walkability
   domains: [built_environment, mobility_transport, social_infrastructure]
   polarity: positive
@@ -115,16 +117,18 @@
 - [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`
 - [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`
 
-|  | Sample point variable | Transform | Goalposts (scale scored) | inf – sup | skew / kurt. / tied | Flags |
+|  | Sample point variable | Transform | Goalposts (scale scored) | observed range | skew / kurt. / tied | Flags |
 |---|---|---|---|---|---|---|
-| `uli` | sp_walk_idx_300_tm | as measured | −0.022 · 0.315 · 0.651 | 0.000 – 0.673 | 0.00 / −1.21 / 0.1% | none |
-| `uli_plain` | sp_walk_idx_300 | as measured | −10.0 · 0.0 · 10.0 | −8.9 – 11.1 | 0.23 / 0.11 / 0.2% | none |
+| `uli` | sp_walk_idx_300_tm | as measured | 0.000 · 0.500 · 1.000 | 0.000 – 0.673 | 0.00 / −1.21 / 0.1% | none |
+| `uli_plain` | sp_walk_idx_300 | as measured | −6.0 · 0.0 · 6.0 | −8.9 – 11.1 | 0.23 / 0.11 / 0.2% | none |
+
+*Goalposts: min · reference (their midpoint, which scores 50) · max (R11). Observed range: the lowest and highest values over the sample points (`inf`, `sup`), for comparison. Skewness measures how lopsided the values are (0 when symmetrical); kurtosis, how common extreme values are (0 for a bell curve); and tied, the share of points sharing the most common value. Flags: `skewed` where skewness is above 2 or below −2 and kurtosis above 3.5; `tied` where at least 90% of points share one value. The steepness sets how sharply soft access falls around the threshold (R10).*
 
 ## Recalculation (Reimagina Urbano)
 
-Walkability uses z-scores and percentile ranks over all points; for a scenario, freeze each component's baseline mean and standard deviation and the baseline distribution of `W` (from the `sample_points_walkability` table and its inputs in the database), so that only the affected points change. These values are not published in the results files: they must be extracted from the database.
+Walkability uses standard scores and ranks over all points (R9); for a scenario, freeze each component's baseline mean and standard deviation and the baseline distribution of walkability (from the `sample_points_walkability` table and its inputs in the database), so that only the affected points change. These values are not published in the results files: they must be extracted from the database.
 
-With the frozen goalposts of the parameters file (`Ref`, `Min`, `Max`, R14), a new score is `r = 100 ± 60·(x − Ref)/(Max − Min)` without re-resolving goalposts; the domain and index are recomputed by R12, less 100. A scenario is then compared with the baseline on the same scale.
+With the fixed goalposts of the parameters file (`min` and `max`, R14), a new value is held between them and scored `70 + 60 × (value − min) / (max − min)` where higher is better, or `130 − 60 × (value − min) / (max − min)` where lower is better; the domain and index are recomputed by R12 and reported on 0–100 (`(score − 70) / 0.6`). Because the goalposts do not change, a scenario is compared with the baseline on the same scale, and no other area moves.
 
 ## Results
 

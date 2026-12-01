@@ -8,9 +8,10 @@ parameters to docs/manual/data/, and a PDF per language to docs/manual/pdf/.
 Reads only files that already exist (see sources.py); needs no database.
 
 ``--no-maps`` reuses maps already drawn (it still draws any that are missing).
-The build fails if a region value disagrees with the dashboard manifest, or if
-a link or image does not resolve; it prints a report of every gap -- a field
-the sources do not record -- which the pages mark as Pending.
+The build fails if a region value disagrees with the dashboard manifest, if
+a link or image does not resolve, or if a Python block does not parse; it
+prints a report of every gap -- a field the sources do not record -- which the
+pages mark as Pending.
 """
 
 import argparse
@@ -48,6 +49,11 @@ def main(argv=None):
         print(f'  [{lang}] {page}: {what}')
     if broken:
         raise SystemExit(f'{len(broken)} broken links.')
+    invalid = builder.check_code()
+    for lang, page, error in invalid:
+        print(f'INVALID PYTHON [{lang}] {page}: {error}')
+    if invalid:
+        raise SystemExit(f'{len(invalid)} Python blocks do not parse.')
     if not args.no_pdf:
         for lang in langs:
             print('PDF:', to_pdf(builder, lang))

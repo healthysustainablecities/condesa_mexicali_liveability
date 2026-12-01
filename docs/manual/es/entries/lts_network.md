@@ -11,7 +11,7 @@ Cada tramo de la red de OpenStreetMap recibe un tipo de infraestructura ciclista
 | 3 | carril simple ≤ 60; local con TDPA ≤ 750 y ≤ 60; local/terciaria con TDPA ≤ 3,000 y ≤ 50; secundaria/primaria (o TDPA > 3,000) ≤ 40 |
 | 4 | cualquier otro caso |
 
-La red de **bajo estrés** es la de los tramos con LTS ≤ 2 donde se permite circular en bicicleta o desmontar y empujarla; su costo es la longitud (triplicada en los tramos donde hay que desmontar).
+La red de **bajo estrés** es la de los tramos con LTS 1 o 2 donde se permite circular en bicicleta o desmontar y empujarla; su costo es la longitud (triplicada en los tramos donde hay que desmontar).
 
 | Variable en puntos de muestra | Variable de área (valor medido) | Descripción | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|---|---|

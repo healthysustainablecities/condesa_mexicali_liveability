@@ -23,16 +23,26 @@ El Índice de entornos vivibles se basa en el Índice ajustado de Mazziotta-Pare
 
 ## Método: teoría
 
-```text
-r_i      = 100 ± 60 · (x_i − Ref_i) / (Max_i − Min_i)                 (R11)
-domain_d = M_d − S_d · (S_d / M_d),  w_i ∝ weight_i · share_{i,d}       (R12)
-index    = M − S · (S / M)  over the six scored domains, W_d = 1
-reported = index − 100   (0 = study region average)
+```python
+# Cada indicador se mantiene dentro de sus metas fijas y se puntúa de 70 en la meta baja a 130 en la alta, invertido donde menor es mejor (R11).
+valor = min(max(valor, meta_baja), meta_alta)
+puntuación = 70 + 60 * (valor - meta_baja) / (meta_alta - meta_baja)
+
+# Cada dominio combina sus indicadores por la fórmula de Mazziotta–Pareto, cada uno según su peso (1) por su parte (R12).
+puntuación_dominio = mazziotta_pareto(puntuaciones_de_sus_indicadores, peso_por_parte)
+
+# El índice combina igual los seis dominios puntuados, cada uno con peso 1 (R12).
+puntuación_índice = mazziotta_pareto(puntuaciones_de_dominio, pesos_de_dominio)
+
+# Se reporta de 0 a 100: 70 pasa a ser 0, y 130, 100 (R12).
+puntuación_reportada = (puntuación_índice - 70) / 0.6
 ```
 
-Todos los pesos valen 1: el índice publicado no está ponderado, como el de Higgs et al. (2019). La *parte* (`share`) es un recurso propio de este índice, no de Mazziotta y Pareto: un indicador que cuenta en `k` dominios cuenta `1/k` en cada uno, de modo que cuenta una sola vez en total. Por eso un indicador de un dominio con pocos miembros pesa más en el índice (1.7% a 6.2%, el peso efectivo). Los pesos personalizados del tablero se describen en R12; el recálculo por área pequeña con pesos del usuario y en una escala de 0 a 100, propuesto para Reimagina Urbano, en R15.
+`mazziotta_pareto()` es la puntuación media menos una penalización que crece con la desigualdad de las puntuaciones: dispersión × coeficiente de variación, es decir, la desviación estándar ponderada multiplicada por esa misma desviación como proporción de la media (R12).
 
-**Recetas:** [R10. Transformaciones: umbrales suaves y escalas escalonadas](../03_recipes.md#r10), [R11. Normalización: el Índice Ajustado de Mazziotta–Pareto (AMPI)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas congeladas y recálculo de un escenario](../03_recipes.md#r14), [R15. Recálculo con pesos del usuario en una escala de 0 a 100 (propuesta)](../03_recipes.md#r15)
+Todos los pesos valen 1: el índice publicado no está ponderado, como el de Higgs et al. (2019). La *parte* (`share`) es un recurso propio de este índice, no de Mazziotta y Pareto: un indicador que cuenta en varios dominios cuenta ½ en cada uno de dos, ⅓ en cada uno de tres, de modo que cuenta una sola vez en total. Por eso un indicador de un dominio con pocos miembros pesa más en el índice (1.7% a 6.2%, el peso efectivo). Los pesos personalizados del tablero se describen en R12; el recálculo de áreas pequeñas con pesos del usuario, para Reimagina Urbano, en R15.
+
+**Recetas:** [R10. Transformaciones: umbrales suaves y escalas escalonadas](../03_recipes.md#r10), [R11. Normalización: metas fijas (el Índice Ajustado de Mazziotta–Pareto)](../03_recipes.md#r11), [R12. Agregación: dominios, indicadores compartidos e índice](../03_recipes.md#r12), [R13. De los puntos de muestra a las áreas](../03_recipes.md#r13), [R14. Metas fijas y recálculo de un escenario](../03_recipes.md#r14), [R15. Recálculo de áreas pequeñas con pesos del usuario](../03_recipes.md#r15)
 
 ## Método: práctica
 
@@ -42,11 +52,11 @@ Todos los pesos valen 1: el índice publicado no está ponderado, como el de Hig
 
 ## Recálculo (Reimagina Urbano)
 
-Con las metas congeladas del archivo de parámetros (`Ref`, `Mín.`, `Máx.`, R14), una nueva puntuación es `r = 100 ± 60·(x − Ref)/(Máx. − Mín.)` sin volver a resolver metas; el dominio y el índice se recalculan con R12 y se resta 100. Así un escenario se compara con la línea base en la misma escala.
+Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo valor se mantiene entre ellas y se puntúa `70 + 60 × (valor − mín) / (máx − mín)` donde mayor es mejor, o `130 − 60 × (valor − mín) / (máx − mín)` donde menor es mejor; el dominio y el índice se recalculan con R12 y se reportan de 0 a 100 (`(puntuación − 70) / 0.6`). Como las metas no cambian, un escenario se compara con la línea base en la misma escala, y ninguna otra área se mueve.
 
-Para una herramienta que recalcula manzanas o lotes con pesos elegidos por el usuario, R15 propone puntuar cada indicador contra metas fijas (un piso y una meta, no el promedio de la región de estudio) y reportar en una escala de 0 a 100. Los pesos se aplican solo a los seis dominios, la fórmula no cambia, y R15 incluye un ejemplo resuelto, una implementación de referencia y valores de prueba.
+Una herramienta que recalcula manzanas o lotes con pesos elegidos por el usuario puntúa cada área a partir de sus promedios, con las mismas metas fijas (R15). Los pesos se aplican solo a los seis dominios, la fórmula no cambia, y R15 incluye un ejemplo resuelto, una implementación de referencia y valores de prueba.
 
-[R14. Metas congeladas y recálculo de un escenario](../03_recipes.md#r14) · [R15. Recálculo con pesos del usuario en una escala de 0 a 100 (propuesta)](../03_recipes.md#r15)
+[R14. Metas fijas y recálculo de un escenario](../03_recipes.md#r14) · [R15. Recálculo de áreas pequeñas con pesos del usuario](../03_recipes.md#r15)
 
 ## Resultados
 

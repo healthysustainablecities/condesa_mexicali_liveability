@@ -39,8 +39,14 @@ import { SENTINEL } from './choropleth.js';
 import { label, number, t } from './strings.js';
 
 const CUSTOM = '~custom';
-const WEIGHT_STEP = 0.5;
-export const MAX_WEIGHT = 3;
+// The weights a slider offers: symmetric about the published weight, 1, on a
+// log scale, so that a step left takes away what a step right adds (⅔ and 1½,
+// ½ and 2, ⅓ and 3, each step about ×1.5).  The last step left sets the item
+// aside (0); the last step right weighs it ×4.
+export const WEIGHT_STOPS = [0, 1 / 3, 1 / 2, 2 / 3, 1, 3 / 2, 2, 3, 4];
+export const MAX_WEIGHT = WEIGHT_STOPS[WEIGHT_STOPS.length - 1];
+// how each stop is written: fractions, as they are read
+const WEIGHT_TEXT = ['0', '⅓', '½', '⅔', '1', '1½', '2', '3', '4'];
 
 /**
  * Settings as nothing has been changed: the index as published, with
@@ -115,6 +121,39 @@ const REFERENCE_SCORE = 100;
 export function referenceOf(structure) {
   const value = Number((structure || {}).reference_value);
   return Number.isFinite(value) ? value : REFERENCE_SCORE;
+}
+
+/**
+ * Whether scores are on the fixed 0-100 scale (`scale: '0-100'`): read as
+ * values in their own right (0 a floor, 100 a target) rather than as points
+ * above or below a reference.
+ */
+export function isAbsolute(structure) {
+  return (structure || {}).scale === '0-100';
+}
+
+/**
+ * Where bars and petals start from: 0 on the 0-100 scale, so that they grow
+ * with the score, else the reference, about which they grow outward or inward.
+ */
+export function baselineOf(structure) {
+  return isAbsolute(structure) ? 0 : referenceOf(structure);
+}
+
+/**
+ * A score as it is read: on the 0-100 scale, the score itself (41.6); else
+ * points from the reference, signed (+3.9, −1.6, 0.0).
+ */
+export function scoreText(structure, value, digits = 1) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+    return '–';
+  }
+  if (isAbsolute(structure)) return number(Number(value), digits);
+  const d = Number(value) - referenceOf(structure);
+  const size = Math.abs(d);
+  const text = number(size, digits);
+  if (Number(size.toFixed(digits)) === 0) return text;
+  return `${d > 0 ? '+' : '−'}${text}`;
 }
 
 // the AMPI score of a value at its lower goalpost, and the AMPI points per
@@ -411,10 +450,40 @@ export function activeIndex(structure, settings) {
   };
 }
 
-/** The weight a slider step rounds to. */
+/**
+ * The slider position (0 to WEIGHT_STOPS.length - 1) nearest a weight, on the
+ * log scale the stops follow; 0 or less is the first, setting the item aside.
+ */
+export function weightPosition(value) {
+  const w = Number(value);
+  if (!Number.isFinite(w)) return WEIGHT_STOPS.indexOf(1);
+  if (w <= 0) return 0;
+  let best = 1;
+  for (let k = 1; k < WEIGHT_STOPS.length; k += 1) {
+    if (Math.abs(Math.log(w / WEIGHT_STOPS[k]))
+      < Math.abs(Math.log(w / WEIGHT_STOPS[best]))) best = k;
+  }
+  return best;
+}
+
+/** The weight at a slider position. */
+export function weightAt(position) {
+  const k = Math.max(0, Math.min(WEIGHT_STOPS.length - 1,
+    Math.round(Number(position))));
+  return WEIGHT_STOPS[Number.isFinite(k) ? k : WEIGHT_STOPS.indexOf(1)];
+}
+
+/** The weight a slider stop rounds to (a weight from a URL, say). */
 export function roundWeight(value) {
-  const w = Math.round(Number(value) / WEIGHT_STEP) * WEIGHT_STEP;
-  return Math.max(0, Math.min(MAX_WEIGHT, w));
+  return weightAt(weightPosition(value));
+}
+
+/** A weight as it is written: ×⅓, ×1½, ×4, or 'excluded' for 0. */
+export function weightText(value) {
+  const w = Number(value);
+  if (!(w > 0)) return t('uliWeightExcluded');
+  const k = WEIGHT_STOPS.findIndex((s) => Math.abs(s - w) < 1e-9);
+  return `×${k >= 0 ? WEIGHT_TEXT[k] : number(w, 2)}`;
 }
 
 /**
@@ -427,7 +496,7 @@ export function weightsNote(structure, settings) {
     .map((d) => [label(d.label, d.name),
       weightOf(settings.domains, d.name, Number(d.weight) || 1)])
     .filter(([, w]) => w !== 1)
-    .map(([name, w]) => `${name} ×${number(w, 1)}`);
+    .map(([name, w]) => `${name} ${weightText(w)}`);
   return `${t('uliCustomWeights')}${named.length ? ` (${named.join(', ')})` : ''}`;
 }
 
@@ -453,7 +522,8 @@ export function encodeSettings(settings) {
   if (settings.attenuation === false) out.a = '0';
   const pairs = (map) => Object.entries(map || {})
     .filter(([, w]) => w !== undefined && w !== null && Number(w) !== 1)
-    .map(([k, w]) => `${k}:${w}`).join(',');
+    // ⅓ and ⅔ to four places, which read back to the same stop
+    .map(([k, w]) => `${k}:${Number(Number(w).toFixed(4))}`).join(',');
   if (pairs(settings.domains)) out.uw = pairs(settings.domains);
   if (pairs(settings.indicators)) out.ui = pairs(settings.indicators);
   return out;

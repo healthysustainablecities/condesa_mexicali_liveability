@@ -16,7 +16,7 @@ import { activePanes } from './state.js';
 import { getLang, label, number, t } from './strings.js';
 import { say } from './text.js';
 import {
-  indicatorsOf, referenceOf, shareOf, shareText,
+  indicatorsOf, isAbsolute, referenceOf, shareOf, shareText,
 } from './uli.js';
 
 const attr = (text) => String(text === undefined || text === null ? '' : text)
@@ -122,9 +122,12 @@ function methodSentences(indicator, structure) {
   const n = indicator.normalisation || {};
   if (n.min !== undefined && n.max !== undefined) {
     const digits = Math.abs(Number(n.max) - Number(n.min)) < 10 ? 2 : 0;
-    out.push(t('describeGoalposts')
-      .replace('{min}', number(Number(n.min), digits))
-      .replace('{max}', number(Number(n.max), digits))
+    // on the 0-100 scale, {min} is the value scoring 0: the upper goalpost
+    // where lower is better
+    const flip = isAbsolute(structure) && indicator.polarity === 'negative';
+    out.push(t(isAbsolute(structure) ? 'describeGoalposts100' : 'describeGoalposts')
+      .replace('{min}', number(Number(flip ? n.max : n.min), digits))
+      .replace('{max}', number(Number(flip ? n.min : n.max), digits))
       .replace('{ref}', n.reference === undefined ? '–'
         : number(Number(n.reference), digits))
       .replace('{centre}', number(referenceOf(structure), 0)));
