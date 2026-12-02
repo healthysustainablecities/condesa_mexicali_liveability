@@ -9,7 +9,7 @@
 - **No reference region.** Mexicali as a whole, Condesa, and every AGEB, manzana and lot are scored on the same scale, and no score depends on any other area. In this prototype the study region scores **41.6** and Condesa **19.7**. On today's relative scale they score +1.0 and −13.8 points.
 - **Areas keep their order.** The ranking of areas hardly changes: the rank correlation with today's scores is 0.99 for manzanas and lots. What changes is what a number means.
 - **Weights.** Users can change the importance of the six domains, as on AARP's Livability Index. The formula stays the same, and a weight of 0 sets a domain aside. In this prototype, doubling or removing a single domain moves the study region's score by up to about 4 points.
-- **Cost.** The choice of goalposts becomes the main value judgement, in place of "compared with the study region average". Three indicators need goalposts set by judgement, and walkability should be redefined so that it is no longer a rank within Mexicali.
+- **Cost.** The choice of goalposts becomes the main value judgement, in place of "compared with the study region average". Three indicators need goalposts set by judgement, and walkability should be redefined so that it is no longer relative to Mexicali (a sum of z-scores, entered as its rank within the city).
 
 ## 1. How the ULI is calculated today, and where "weight" and "share" come from
 
@@ -22,7 +22,7 @@
 
 - **The formula.** Both versions use the same Mazziotta–Pareto formula. The average of the scores is reduced by a penalty that grows with how unequal they are. A place that does well on everything therefore scores higher than one that does very well on some things and badly on others, even when their averages are the same.
 - **"Weight".** Mazziotta and Pareto (2022) generalise the mean and SD to weighted ones. With every weight equal to 1, which is how the index is published, this is exactly the 2019 formula. The weights exist so that a user can change them, but the published index does not use them.
-- **"Share".** This is our own device, not part of the 2019 paper or of Mazziotta and Pareto. The project's indicator sheet places some indicators in more than one domain; walkability, for example, counts towards built environment, mobility and safety. To keep such an indicator from counting more than one in a single domain, it counts a third in each of three domains (½ in each of two). This is the same as giving it weight ⅓ in each.
+- **"Share".** This is our own device, not part of the 2019 paper or of Mazziotta and Pareto. The project's indicator sheet places some indicators in more than one domain; walkability, for example, counts towards built environment, mobility and transport, and social infrastructure. To keep such an indicator from counting more than one in a single domain, it counts a third in each of three domains (½ in each of two). This is the same as giving it weight ⅓ in each.
 - **"Effective weight".** Because the six domains count equally, an indicator in a domain with few members counts for more in the index than one in a crowded domain. Each indicator's resulting share of the index is its effective weight; in Mexicali these range from 1.7% to 6.2%. This is a consequence of the domain structure, not a setting.
 - **The dashboard's custom weights** multiply these weights: each domain and each indicator can be set from 0 to 3. The dashboard recalculates from each area's average indicator scores, whereas the published index averages the scores of the sample points within an area. The two are almost identical for small areas (median difference 0.4 points for manzanas and 0.0 for lots), so the dashboard labels its result exploratory.
 
@@ -80,7 +80,7 @@ score = M − 0.6 × S² / (70 + 0.6 × M)
 
 Two indicators are still relative by construction:
 - **The GUHVI sub-indices** run from the city's minimum to its maximum (observed exactly 0 and 100).
-- **Walkability** is a percentile rank within Mexicali, attenuated by thermal comfort.
+- **Walkability** is itself a sum of z-scores (daily living destinations within 300 m, population density and intersection density), each relative to Mexicali's mean and standard deviation. The ULI takes that sum's percentile rank within Mexicali (0–1) and attenuates it by thermal comfort, reducing it by up to half at the hottest locations.
 
 We propose replacing walkability with an absolute form that keeps the same thermal attenuation, which already uses fixed bounds (30–50 °C). It would be the mean of three components, each capped at 1:
 - daily living destinations within 300 m (out of 3);
