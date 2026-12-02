@@ -135,19 +135,19 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 0.41 | 0.12 |
-| Puntuación de la región (`uli`) | +8.9 | −17.5 |
-| Puntuación de la región (`uli_plain`) | +3.1 | −5.8 |
+| Puntuación de la región (`uli`) | 41.5 | 11.9 |
+| Puntuación de la región (`uli_plain`) | 58.7 | 33.8 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 0.42 (0.30 – 0.52) | 0.11 (0.08 – 0.15) |
 | Rango | 0.00 – 0.65 | 0.01 – 0.26 |
-| Puntuación: mediana (P25–P75) (`uli`) | +9.1 (−0.9 – +18.3) | −18.2 (−20.9 – −14.8) |
-| Puntuación: mediana (P25–P75) (`uli_plain`) | +2.5 (−0.4 – +5.8) | −6.1 (−7.1 – −4.7) |
+| Puntuación: mediana (P25–P75) (`uli`) | 41.6 (30.4 – 52.0) | 11.1 (8.0 – 14.9) |
+| Puntuación: mediana (P25–P75) (`uli_plain`) | 56.9 (49.0 – 66.1) | 33.2 (30.3 – 36.9) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: Puntuación media de caminabilidad de 0.41 (mayor es más caminable).
 - Condesa: Puntuación media de caminabilidad de 0.12 (mayor es más caminable).
-- Para la región de estudio en su conjunto, el valor es 0.41; en Condesa, 0.12. La puntuación de Condesa queda 17.5 puntos por debajo del promedio de la región de estudio (+8.9 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 0.41; en Condesa, 0.12. En la escala de 0 a 100 del índice, el indicador puntúa 41.5 en la región de estudio y 11.9 en Condesa.
 
 ## Mapa
 

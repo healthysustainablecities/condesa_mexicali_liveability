@@ -105,17 +105,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 1,406 m | 4,156 m |
-| Region score (`uli`) | +7.9 | −36.1 |
+| Region score (`uli`) | 74.2 | 1.4 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 1,284 m (763 m – 2,014 m) | 4,220 m (3,813 m – 4,593 m) |
 | Range | 53 m – 8,906 m | 2,537 m – 5,548 m |
-| Score: median (P25–P75) (`uli`) | +14.8 (−7.3 – +20.8) | −36.7 (−36.8 – −36.3) |
+| Score: median (P25–P75) (`uli`) | 85.6 (49.1 – 95.6) | 0.4 (0.2 – 1.1) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: On average the nearest police station is 1,406 m away in a straight line.
 - Condesa: On average the nearest police station is 4,156 m away in a straight line.
-- For the study region as a whole the value is 1,406 m; in Condesa, 4,156 m. Condesa's score lies 36.1 points below the study region average (+7.9 for the study region).
+- For the study region as a whole the value is 1,406 m; in Condesa, 4,156 m. On the index's 0–100 scale, the indicator scores 74.2 for the study region and 1.4 for Condesa.
 
 ## Map
 

@@ -6,11 +6,15 @@
 
 import { hideSurface, showSurface, surfaceImage } from './smooth.js';
 import {
-  choroplethPaint, ltsPaint, LTS_COLORS, NO_DATA,
+  BEYOND, choroplethPaint, classOf, ltsPaint, LTS_COLORS, NO_DATA,
 } from './choropleth.js';
 import { renderPopulationLegend } from './legend.js';
+import { componentLabel, readingText } from './profile.js';
 import { state, update, updateSilent } from './state.js';
-import { integer, label, number, t } from './strings.js';
+import {
+  integer, label, number, significant, t,
+} from './strings.js';
+import { scoreText } from './uli.js';
 
 const BASEMAPS = {
   streets: {
@@ -45,6 +49,22 @@ const OVERLAY_STYLE = {
 // The outline of the area a composite index profile is describing.
 const SELECTED_PAINT = { 'line-color': '#1b1b1b', 'line-width': 3 };
 const NOTHING_SELECTED = ['==', ['get', 'area_id'], '__none__'];
+
+// the widest a popup over the map may be, in pixels
+const POPUP_WIDTH = 320;
+
+/** A feature's value as a number, or null where it has none. */
+function numericOf(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** The first letter of a label capitalised, for a label used as a row. */
+function capitalised(text) {
+  const s = String(text || '');
+  return s ? s[0].toLocaleUpperCase() + s.slice(1) : s;
+}
 
 export class Pane {
   constructor(index, container, app) {
@@ -117,6 +137,9 @@ export class Pane {
     });
     this.armStyleReady();
     this.map.on('click', (event) => this.onClick(event));
+    // wired once, on the map rather than on layers: a new dataset rebuilds the
+    // style and its layers, and per-layer listeners would pile up with it
+    this.wireHover();
     this.map.getContainer().addEventListener('mouseenter', () => {
       updateSilent((s) => { s.focus = this.index; });
     });
@@ -263,7 +286,6 @@ export class Pane {
     this.currentSource = this.sourceFor('grid');
     // a new style has no smoothed surface yet
     this.smoothKey = null;
-    this.wireHover();
     this.ready = true;
     // the app has already drawn its controls; this is what fills in the map
     if (this.app.onPaneReady) this.app.onPaneReady(this.index);
@@ -378,37 +400,125 @@ export class Pane {
   }
 
   /**
-   * Hover tooltips on the point and network layers, with a pointer cursor.
+   * Hover tooltips, with a pointer cursor: a destination or a street says what
+   * it is, and an area says what the mapped indicator is there.
    *
    * Ported from the validation site: a destination that cannot be identified
-   * without clicking it is a dot, and a map of dots explains nothing.
+   * without clicking it is a dot, and a map of dots explains nothing.  One
+   * handler on the map, asking in order, so that a destination drawn over an
+   * area is the one described.  The cells beneath a smoothed surface are
+   * transparent but still answer; with the choropleth turned off, they do not.
    */
   wireHover() {
     const map = this.map;
     const tip = document.getElementById('hoverTip');
     if (!tip) return;
+    let shown = false;
     const show = (html, event) => {
       map.getCanvas().style.cursor = 'pointer';
       tip.innerHTML = html;
       tip.style.left = `${event.originalEvent.clientX + 14}px`;
       tip.style.top = `${event.originalEvent.clientY + 10}px`;
       tip.style.display = 'block';
+      shown = true;
     };
-    const hide = () => {
-      map.getCanvas().style.cursor = '';
+    // the measure tool owns the cursor while it is armed
+    const hide = (cursor = true) => {
+      if (!shown) return;
+      shown = false;
+      if (cursor) map.getCanvas().style.cursor = '';
       tip.style.display = 'none';
     };
-    this.hoverLayers = [];
-    for (const name of Object.keys(this.dataset.manifest.layers || {})) {
-      const id = name === 'network' ? 'network' : `overlay-${name}`;
-      if (!map.getLayer(id)) continue;
-      this.hoverLayers.push(id);
-      map.on('mousemove', id, (event) => {
-        if (!event.features.length) return;
-        show(this.hoverHTML(id, event.features[0].properties), event);
-      });
-      map.on('mouseleave', id, hide);
+    map.on('mousemove', (event) => {
+      if (!this.ready || !this.dataset) return;
+      if (this.app.measureActive(this.index)) {
+        hide(false);
+        return;
+      }
+      const points = this.hoverLayerIds();
+      const point = points.length
+        ? map.queryRenderedFeatures(event.point, { layers: points })[0]
+        : null;
+      if (point) {
+        show(this.hoverHTML(point.layer.id, point.properties || {}), event);
+        return;
+      }
+      const area = map.getLayer('choropleth')
+        ? map.queryRenderedFeatures(event.point, { layers: ['choropleth'] })[0]
+        : null;
+      const html = area ? this.areaHoverHTML(area) : '';
+      if (html) show(html, event);
+      else hide();
+    });
+    map.on('mouseout', () => hide(!this.app.measureActive(this.index)));
+  }
+
+  /** The point and network layers showing, which a hover describes first. */
+  hoverLayerIds() {
+    const map = this.map;
+    return Object.keys(this.dataset.manifest.layers || {})
+      .map((name) => (name === 'network' ? 'network' : `overlay-${name}`))
+      .filter((id) => map.getLayer(id)
+        && map.getLayoutProperty(id, 'visibility') !== 'none');
+  }
+
+  /**
+   * What the mapped indicator is in one area, for the hover tip: the area, a
+   * swatch of its class, the value, and that a click says more.
+   */
+  areaHoverHTML(feature) {
+    const resolved = this.app.resolved;
+    const properties = feature.properties || {};
+    if (!resolved) return '';
+    const head = `<b>${this.areaTitle(properties)}</b>`;
+    const hint = `<div class="tip-hint">${t('hoverClickHint')}</div>`;
+    if (resolved.composite && this.app.uli) {
+      const structure = this.app.uli.structure;
+      const values = this.app.uli.values(properties) || {};
+      const value = numericOf(values[resolved.column]);
+      const indicator = (structure.indicators || []).find(
+        (i) => i.column === resolved.column,
+      );
+      // in words, where the area's own value of the indicator was exported
+      // with it
+      const raw = indicator && indicator.area_column
+        && numericOf(properties[indicator.area_column]) !== null
+        ? readingText(indicator, properties, (c) => this.app.vocab.description(c))
+        : '';
+      return `${head}<br>${this.swatch(value)}${
+        componentLabel(structure, resolved.column)}: <b>${
+        scoreText(structure, value)}</b>${raw ? `<br>${raw}` : ''}${hint}`;
     }
+    const column = resolved.column;
+    return `${head}<br>${this.swatch(properties[column], column, properties)}${
+      this.app.vocab.title(state.shared)}: <b>${
+      this.formatValue(properties[column], resolved, properties, column)}</b>${hint}`;
+  }
+
+  /** The area's scale and identifier, as tooltips and popups title it. */
+  areaTitle(properties) {
+    const scale = this.dataset.manifest.scales[this.config.scale] || {};
+    return `${label(scale.label, this.config.scale)} · ${properties.area_id ?? ''}`;
+  }
+
+  /**
+   * A small square in the colour the map paints a value: its class, beyond a
+   * censored distance's limit, or no data.
+   */
+  swatch(value, column = null, properties = {}) {
+    const classification = this.app.classification;
+    const given = classification && classification.kind === 'categories'
+      ? value : numericOf(value);
+    let colour = NO_DATA;
+    const cls = given === null || given === undefined
+      ? null : classOf(classification, given);
+    if (cls) colour = cls.color;
+    else if (given === null && column) {
+      const censored = ((this.dataset.indicators || {}).censored || {})[column];
+      if (censored && censored.access
+          && Number(properties[censored.access]) === 0) colour = BEYOND;
+    }
+    return `<span class="tip-swatch" style="background:${colour}"></span>`;
   }
 
   hoverHTML(layerId, p) {
@@ -561,6 +671,8 @@ export class Pane {
     if (!this.ready || !this.map) return;
     const map = this.map;
     const config = this.config;
+    // a popup describing another indicator, scale or language is now wrong
+    if (this.popup && this.popupKey !== this.popupKeyNow()) this.closePopup();
 
     if (map.getLayer('choropleth')) {
       const available = new Set(
@@ -696,22 +808,62 @@ export class Pane {
       this.map.getLayer(id));
     const features = this.map.queryRenderedFeatures(event.point, { layers });
     if (!features.length) return;
-    // With a composite index showing, clicking an area makes it the subject of
-    // the profile in the sidebar rather than opening a popup over the map: the
-    // profile is the fuller answer to "what is this area like".
+    // With a composite index showing, clicking an area also makes it the
+    // subject of the profile in the sidebar, the fuller answer to "what is this
+    // area like"; the popup says so, since the sidebar may be out of sight.
     const area = features.find((f) => f.layer.id === 'choropleth');
-    if (area && this.app.resolved && this.app.resolved.composite) {
-      this.app.selectArea(this.index, area);
-      return;
-    }
-    const feature = features[0];
-    const html = feature.layer.id === 'network'
-      ? this.networkPopup(feature)
-      : this.areaPopup(feature);
-    new maplibregl.Popup({ closeButton: true, maxWidth: '320px' })
+    const composite = Boolean(area && this.app.resolved
+      && this.app.resolved.composite && this.app.uli);
+    if (composite) this.app.selectArea(this.index, area);
+    const feature = composite ? area : features[0];
+    let html;
+    if (feature.layer.id === 'network') html = this.networkPopup(feature);
+    else if (composite) html = this.compositePopup(feature);
+    else html = this.areaPopup(feature);
+    this.closePopup();
+    this.popup = new maplibregl.Popup({
+      closeButton: true, maxWidth: `${POPUP_WIDTH}px`,
+      anchor: this.popupAnchor(event),
+    })
       .setLngLat(event.lngLat)
       .setHTML(html)
       .addTo(this.map);
+    // what it describes, so that changing it closes the popup (see render)
+    this.popupKey = this.popupKeyNow();
+  }
+
+  /**
+   * Where a popup opens.  MapLibre keeps it inside the map, but the sidebar
+   * floats over the map's left side, so a popup centred on a click near it
+   * opened half beneath it.  Near the sidebar it opens to the right instead:
+   * downward from the top third of the window, upward from the bottom third,
+   * and centred on the click between them, since an index's popup is tall.
+   * Elsewhere MapLibre chooses.
+   */
+  popupAnchor(event) {
+    const panel = document.getElementById('controls');
+    if (!panel || panel.hidden) return undefined;
+    const sidebar = panel.getBoundingClientRect();
+    const x = event.originalEvent.clientX;
+    if (!sidebar.width || x - POPUP_WIDTH / 2 - 12 > sidebar.right) return undefined;
+    const third = event.originalEvent.clientY / window.innerHeight * 3;
+    if (third < 1) return 'top-left';
+    return third > 2 ? 'bottom-left' : 'left';
+  }
+
+  /** The indicator and scale an area's popup describes. */
+  popupKeyNow() {
+    return JSON.stringify([
+      this.dataset && this.dataset.slug, this.config.scale,
+      this.app.resolved ? this.app.resolved.column : null,
+      document.documentElement.lang,
+    ]);
+  }
+
+  closePopup() {
+    if (this.popup) this.popup.remove();
+    this.popup = null;
+    this.popupKey = null;
   }
 
   /**
@@ -733,32 +885,105 @@ export class Pane {
         const described = this.app.vocab.description(column) || {};
         const band = resolved.bands[i];
         const heading = band ? `${measure} · ${band} m` : measure;
+        // the band mapped carries its colour, as the results table outlines it
+        const mapped = column === resolved.column
+          ? this.swatch(value, column, properties) : '';
         rows.push(
           `<tr title="${(described.en || '').replace(/"/g, '&quot;')}">
-            <th>${heading}</th>
+            <th>${mapped}${heading}</th>
             <td>${this.formatValue(value, resolved, properties, column)}</td></tr>`,
         );
       });
     }
+    const context = this.contextRows(properties);
+    return `<div class="popup">
+      <div class="popup-title">${this.areaTitle(properties)}</div>
+      <table>${rows.join('')}${context.rows}</table>
+      ${context.note ? `<div class="popup-note">${context.note}</div>` : ''}</div>`;
+  }
+
+  /**
+   * The popup for one area of a composite index: the score mapped, the index
+   * as mean less penalty, and each domain's score, in the colours the profile
+   * gives them.  Scores computed from custom weights are computed here too.
+   */
+  compositePopup(feature) {
+    const resolved = this.app.resolved;
+    const structure = this.app.uli.structure;
+    const properties = feature.properties || {};
+    const values = this.app.uli.values(properties) || {};
+    const score = (column) => scoreText(structure, numericOf(values[column]));
+    const columns = structure.columns || {};
+    const row = (heading, value, mark = '') =>
+      `<tr><th>${mark}${heading}</th><td>${value}</td></tr>`;
+    const rows = [];
+    if (resolved.column !== columns.index) {
+      rows.push(row(
+        `<b>${componentLabel(structure, resolved.column)}</b>`,
+        `<b>${score(resolved.column)}</b>`,
+        this.swatch(values[resolved.column]),
+      ));
+    }
+    rows.push(row(
+      label(structure.label, t('profileIndex')), `<b>${score(columns.index)}</b>`,
+      resolved.column === columns.index ? this.swatch(values[columns.index]) : '',
+    ));
+    if (columns.mean) rows.push(row(t('profileMean'), score(columns.mean)));
+    if (columns.penalty) {
+      const penalty = numericOf(values[columns.penalty]);
+      rows.push(row(
+        capitalised(t('profilePenalty')),
+        penalty === null ? '–' : `−${number(Math.abs(penalty), 1)}`,
+      ));
+    }
+    const domains = (structure.domains || []).filter((d) => d.column
+      && values[d.column] !== undefined);
+    if (domains.length) {
+      rows.push(`<tr><th colspan="2" class="popup-group">${
+        t('profileDomains')}</th></tr>`);
+      for (const domain of domains) {
+        const colour = domain.colour
+          ? (domain.colour.fill || domain.colour.stroke || domain.colour) : null;
+        rows.push(row(
+          label(domain.label, domain.name), score(domain.column),
+          colour && typeof colour === 'string'
+            ? `<span class="popup-dot" style="background:${colour}"></span>` : '',
+        ));
+      }
+    }
+    const context = this.contextRows(properties);
+    return `<div class="popup">
+      <div class="popup-title">${this.areaTitle(properties)}</div>
+      <table>${rows.join('')}${context.rows}</table>
+      ${context.note ? `<div class="popup-note">${context.note}</div>` : ''}</div>`;
+  }
+
+  /**
+   * An area's population and size, as popup rows, and the assumption behind
+   * the population where the scale states one.
+   */
+  contextRows(properties) {
     const scale = this.dataset.manifest.scales[this.config.scale] || {};
     // a scale weighted by a literal figure rather than a count carries an
     // assumption, and a population read off the map should say so
-    const assumed = Number.isFinite(Number(scale.weight))
+    const note = Number.isFinite(Number(scale.weight))
       ? t('assumedPopulation').replace('{n}', scale.weight) : '';
-    for (const [column, key, digits] of [
-      ['pop_est', 'populationEstimate', 0],
-      ['area_sqkm', 'areaKm2', 2],
-    ]) {
-      if (properties[column] !== undefined && properties[column] !== null) {
-        rows.push(`<tr><th>${t(key)}</th>
-          <td>${number(Number(properties[column]), digits)}</td></tr>`);
-      }
+    const rows = [];
+    const population = numericOf(properties.pop_est);
+    if (population !== null) {
+      rows.push(`<tr><th>${t('populationEstimate')}</th>
+        <td>${number(population, 0)}</td></tr>`);
     }
-    return `<div class="popup">
-      <div class="popup-title">${label(scale.label, this.config.scale)}
-        · ${properties.area_id || ''}</div>
-      <table>${rows.join('')}</table>
-      ${assumed ? `<div class="popup-note">${assumed}</div>` : ''}</div>`;
+    // always km², to no more precision than was exported: three significant
+    // figures without trailing zeros.  Exports before the area kept six
+    // decimals rounded it to two, which made every lot 0; that is shown as
+    // below the precision rather than as no area at all
+    const area = numericOf(properties.area_sqkm);
+    if (area !== null) {
+      rows.push(`<tr><th>${t('areaKm2')}</th>
+        <td>${area > 0 ? significant(area, 3) : `&lt; ${number(0.01, 2)}`}</td></tr>`);
+    }
+    return { rows: rows.join(''), note };
   }
 
   /**

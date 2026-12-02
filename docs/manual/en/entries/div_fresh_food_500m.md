@@ -127,17 +127,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 0.37 | 0.11 |
-| Region score (`uli`) | +7.0 | −11.1 |
+| Region score (`uli`) | 37.0 | 10.8 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 0.35 (0.18 – 0.51) | 0.00 (0.00 – 0.27) |
 | Range | 0.00 – 0.85 | 0.00 – 0.70 |
-| Score: median (P25–P75) (`uli`) | +5.7 (−6.3 – +16.9) | −18.5 (−18.5 – +0.3) |
+| Score: median (P25–P75) (`uli`) | 35.2 (17.8 – 51.4) | 0.0 (0.0 – 27.3) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Mean diversity of fresh food retail within a 500 m walk: 0.37 (0 = one kind or none, 1 = every kind equally).
 - Condesa: Mean diversity of fresh food retail within a 500 m walk: 0.11 (0 = one kind or none, 1 = every kind equally).
-- For the study region as a whole the value is 0.37; in Condesa, 0.11. Condesa's score lies 11.1 points below the study region average (+7.0 for the study region).
+- For the study region as a whole the value is 0.37; in Condesa, 0.11. On the index's 0–100 scale, the indicator scores 37.0 for the study region and 10.8 for Condesa.
 
 ## Map
 

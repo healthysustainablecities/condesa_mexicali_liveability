@@ -906,7 +906,7 @@ class App {
   }
 
   measureActive(index) {
-    return this.measure && this.measure.isActive(this.panes[index].map);
+    return Boolean(this.measure && this.measure.armedOn(this.panes[index]));
   }
 
   /** The dataset of the first pane, which the conceptual model belongs to. */

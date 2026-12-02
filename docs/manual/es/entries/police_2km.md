@@ -105,17 +105,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 1,406 m | 4,156 m |
-| Puntuación de la región (`uli`) | +7.9 | −36.1 |
+| Puntuación de la región (`uli`) | 74.2 | 1.4 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 1,284 m (763 m – 2,014 m) | 4,220 m (3,813 m – 4,593 m) |
 | Rango | 53 m – 8,906 m | 2,537 m – 5,548 m |
-| Puntuación: mediana (P25–P75) (`uli`) | +14.8 (−7.3 – +20.8) | −36.7 (−36.8 – −36.3) |
+| Puntuación: mediana (P25–P75) (`uli`) | 85.6 (49.1 – 95.6) | 0.4 (0.2 – 1.1) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: En promedio, la estación de policía más cercana está a 1,406 m en línea recta.
 - Condesa: En promedio, la estación de policía más cercana está a 4,156 m en línea recta.
-- Para la región de estudio en su conjunto, el valor es 1,406 m; en Condesa, 4,156 m. La puntuación de Condesa queda 36.1 puntos por debajo del promedio de la región de estudio (+7.9 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 1,406 m; en Condesa, 4,156 m. En la escala de 0 a 100 del índice, el indicador puntúa 74.2 en la región de estudio y 1.4 en Condesa.
 
 ## Mapa
 

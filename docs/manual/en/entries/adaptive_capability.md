@@ -93,17 +93,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 22.2 | 15.0 |
-| Region score (`uli`) | +0.6 | −4.0 |
+| Region score (`uli`) | 22.6 | 15.0 |
 | Areas with a value | 14,148 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 23.1 (23.1 – 23.2) | 13.0 (11.3 – 23.1) |
 | Range | 0.0 – 30.3 | 0.0 – 23.9 |
-| Score: median (P25–P75) (`uli`) | +0.9 (+0.9 – +0.9) | −5.2 (−6.2 – +0.9) |
+| Score: median (P25–P75) (`uli`) | 23.1 (23.1 – 23.2) | 13.0 (11.3 – 23.1) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Adaptive capability index of 22.2 (0-100; higher is better).
 - Condesa: Adaptive capability index of 15.0 (0-100; higher is better).
-- For the study region as a whole the value is 22.2; in Condesa, 15.0. Condesa's score lies 4.0 points below the study region average (+0.6 for the study region).
+- For the study region as a whole the value is 22.2; in Condesa, 15.0. On the index's 0–100 scale, the indicator scores 22.6 for the study region and 15.0 for Condesa.
 
 ## Map
 

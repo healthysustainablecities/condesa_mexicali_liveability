@@ -241,13 +241,22 @@ function ampiExpression(parts, negative, prefix) {
   const bindings = [];
   used.forEach((p, i) => bindings.push(`${prefix}${i}`, p.expression));
   const v = (i) => ['var', `${prefix}${i}`];
+  // MapLibre's `let` does not cache: every `var` re-evaluates what it is bound
+  // to.  The variance is therefore taken as the mean of squares less the
+  // square of the mean, which reads each input twice, rather than as the mean
+  // of squared deviations, which re-evaluates the mean once per input.  Nested
+  // a level (indicators in domains in the index), the deviation form cost
+  // hundreds of thousands of operations per area, and the map's tile workers
+  // never finished.  Scores lie within 70-130, so nothing cancels badly.
   const mean = ['/', ['+', 0, ...used.map((p, i) => ['*', p.weight, v(i)])], total];
-  const variance = ['/', ['+', 0, ...used.map((p, i) =>
-    ['*', p.weight, ['^', ['-', v(i), ['var', `${prefix}m`]], 2]])], total];
-  const penalty = ['/', variance, ['var', `${prefix}m`]];
+  const squares = ['/', ['+', 0, ...used.map((p, i) =>
+    ['*', p.weight, ['^', v(i), 2]])], total];
+  const m = ['var', `${prefix}m`];
+  const variance = ['max', 0, ['-', ['var', `${prefix}q`], ['^', m, 2]]];
+  const penalty = ['/', variance, m];
   return ['let', ...bindings,
-    ['let', `${prefix}m`, mean,
-      [negative ? '+' : '-', ['var', `${prefix}m`], penalty]]];
+    ['let', `${prefix}m`, mean, `${prefix}q`, squares,
+      [negative ? '+' : '-', m, penalty]]];
 }
 
 /**

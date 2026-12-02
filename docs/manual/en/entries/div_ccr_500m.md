@@ -99,10 +99,6 @@
 
 - INEGI (2026) Directorio Estadístico Nacional de Unidades Económicas (DENUE), May 2026.
 
-**Source recorded by GHSCI (data dictionary)** (`avg_diversity_walk_community_culture_recreation_500m`):
-
-- OpenStreetMap: Geofabrik GmbH, 20260815, ODbL, https://download.geofabrik.de/north-america/mexico-latest.osm.pbf, OpenStreetMap Contributors.  Geofabrik GmbH (2026). https://download.geofabrik.de/north-america/mexico-latest.osm.pbf
-
 **Destination filter:**
 
 - `denue_community` (Community and social facilities (DENUE)): `MX/INEGI/DENUE_2026/denue_inegi_02_.shp` — Destination filter: `"codigo_act IN ('813210','813230','931610')"`
@@ -166,17 +162,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 0.22 | 0.00 |
-| Region score (`uli`) | +3.4 | −9.9 |
+| Region score (`uli`) | 21.9 | 0.0 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 0.05 (0.00 – 0.39) | 0.00 (0.00 – 0.00) |
 | Range | 0.00 – 0.83 | 0.00 – 0.00 |
-| Score: median (P25–P75) (`uli`) | −6.6 (−9.9 – +13.8) | −9.9 (−9.9 – −9.9) |
+| Score: median (P25–P75) (`uli`) | 5.5 (0.0 – 39.0) | 0.0 (0.0 – 0.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Mean diversity of community, cultural and recreational venues within a 500 m walk: 0.22 (0 = one kind or none, 1 = every kind equally).
 - Condesa: Mean diversity of community, cultural and recreational venues within a 500 m walk: 0.00 (0 = one kind or none, 1 = every kind equally).
-- For the study region as a whole the value is 0.22; in Condesa, 0.00. Condesa's score lies 9.9 points below the study region average (+3.4 for the study region).
+- For the study region as a whole the value is 0.22; in Condesa, 0.00. On the index's 0–100 scale, the indicator scores 21.9 for the study region and 0.0 for Condesa.
 
 ## Map
 

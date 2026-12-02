@@ -152,12 +152,16 @@ map:
   beyond: {es: Más allá de la distancia buscada, en: Beyond the distance searched}
   condesa: {es: Condesa, en: Condesa}
   score_unit: {es: 'Puntos respecto al promedio de la región de estudio (0)', en: 'Points from the study region average (0)'}
+  score_unit_0_100: {es: 'Puntuación de 0 (piso) a 100 (meta)', en: 'Score from 0 (floor) to 100 (target)'}
   caption_raw:
     es: 'Mapa. {label}: valor medido ({unit}) por manzana en la región de estudio y por lote en Condesa (recuadro). Clases del tablero; los colores favorables son los claros ({better} es mejor).'
     en: 'Map. {label}: measured value ({unit}) by manzana across the study region and by lot in Condesa (inset). Dashboard classes; the favourable end is the light end ({better} is better).'
   caption_score:
     es: 'Mapa. {label}: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.'
     en: 'Map. {label}: score by manzana across the study region and by lot in Condesa (inset), in points from the study region average (0); blue is better.'
+  caption_score_0_100:
+    es: 'Mapa. {label}: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.'
+    en: 'Map. {label}: score by manzana across the study region and by lot in Condesa (inset), from 0 (a floor) to 100 (a target), against fixed, provisional goalposts; higher is better.'
 
 units:
   metres: m
@@ -183,6 +187,9 @@ summary:
   mexicali_vs_condesa:
     es: 'Para la región de estudio en su conjunto, el valor es {mx}; en Condesa, {cd}. La puntuación de Condesa queda {gap} {direction} del promedio de la región de estudio ({mxs} para la región de estudio).'
     en: 'For the study region as a whole the value is {mx}; in Condesa, {cd}. Condesa''s score lies {gap} {direction} the study region average ({mxs} for the study region).'
+  mexicali_vs_condesa_0_100:
+    es: 'Para la región de estudio en su conjunto, el valor es {mx}; en Condesa, {cd}. En la escala de 0 a 100 del índice, el indicador puntúa {mxs} en la región de estudio y {cds} en Condesa.'
+    en: 'For the study region as a whole the value is {mx}; in Condesa, {cd}. On the index''s 0–100 scale, the indicator scores {mxs} for the study region and {cds} for Condesa.'
   reading_mx: {es: 'Región de estudio: {text}.', en: 'Study region: {text}.'}
   reading_cd: {es: 'Condesa: {text}.', en: 'Condesa: {text}.'}
   spread:

@@ -135,19 +135,19 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 0.41 | 0.12 |
-| Region score (`uli`) | +8.9 | −17.5 |
-| Region score (`uli_plain`) | +3.1 | −5.8 |
+| Region score (`uli`) | 41.5 | 11.9 |
+| Region score (`uli_plain`) | 58.7 | 33.8 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 0.42 (0.30 – 0.52) | 0.11 (0.08 – 0.15) |
 | Range | 0.00 – 0.65 | 0.01 – 0.26 |
-| Score: median (P25–P75) (`uli`) | +9.1 (−0.9 – +18.3) | −18.2 (−20.9 – −14.8) |
-| Score: median (P25–P75) (`uli_plain`) | +2.5 (−0.4 – +5.8) | −6.1 (−7.1 – −4.7) |
+| Score: median (P25–P75) (`uli`) | 41.6 (30.4 – 52.0) | 11.1 (8.0 – 14.9) |
+| Score: median (P25–P75) (`uli_plain`) | 56.9 (49.0 – 66.1) | 33.2 (30.3 – 36.9) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Average walkability score of 0.41 (higher is more walkable).
 - Condesa: Average walkability score of 0.12 (higher is more walkable).
-- For the study region as a whole the value is 0.41; in Condesa, 0.12. Condesa's score lies 17.5 points below the study region average (+8.9 for the study region).
+- For the study region as a whole the value is 0.41; in Condesa, 0.12. On the index's 0–100 scale, the indicator scores 41.5 for the study region and 11.9 for Condesa.
 
 ## Map
 

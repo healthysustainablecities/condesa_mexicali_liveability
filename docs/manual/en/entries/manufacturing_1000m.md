@@ -113,17 +113,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 99.4% | 62.6% |
-| Region score (`uli`) | +3.6 | −18.5 |
+| Region score (`uli`) | 99.4 | 62.6 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 100.0% (100.0% – 100.0%) | 100.0% (0.0% – 100.0%) |
 | Range | 0.0% – 100.0% | 0.0% – 100.0% |
-| Score: median (P25–P75) (`uli`) | +3.9 (+3.9 – +3.9) | +3.9 (−56.1 – +3.9) |
+| Score: median (P25–P75) (`uli`) | 100.0 (100.0 – 100.0) | 100.0 (0.0 – 100.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: 99.4% of the population live within a 1 km walk of a manufacturing establishment.
 - Condesa: 62.6% of the population live within a 1 km walk of a manufacturing establishment.
-- For the study region as a whole the value is 99.4%; in Condesa, 62.6%. Condesa's score lies 18.5 points below the study region average (+3.6 for the study region).
+- For the study region as a whole the value is 99.4%; in Condesa, 62.6%. On the index's 0–100 scale, the indicator scores 99.4 for the study region and 62.6 for Condesa.
 
 ## Map
 

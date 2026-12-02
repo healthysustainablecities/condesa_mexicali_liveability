@@ -121,17 +121,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 92.2% | 100.0% |
-| Puntuación de la región (`uli`) | 0.0 | +4.7 |
+| Puntuación de la región (`uli`) | 92.2 | 100.0 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 100.0% (100.0% – 100.0%) | 100.0% (100.0% – 100.0%) |
 | Rango | 0.0% – 100.0% | 100.0% – 100.0% |
-| Puntuación: mediana (P25–P75) (`uli`) | +4.7 (+4.7 – +4.7) | +4.7 (+4.7 – +4.7) |
+| Puntuación: mediana (P25–P75) (`uli`) | 100.0 (100.0 – 100.0) | 100.0 (100.0 – 100.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: 92.2% de la población vive a 250 m o más de una gasolinera.
 - Condesa: 100.0% de la población vive a 250 m o más de una gasolinera.
-- Para la región de estudio en su conjunto, el valor es 92.2%; en Condesa, 100.0%. La puntuación de Condesa queda 4.7 puntos por encima del promedio de la región de estudio (0.0 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 92.2%; en Condesa, 100.0%. En la escala de 0 a 100 del índice, el indicador puntúa 92.2 en la región de estudio y 100.0 en Condesa.
 
 ## Mapa
 

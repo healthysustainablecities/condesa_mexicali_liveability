@@ -114,12 +114,12 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 525 m | 1,013 m |
-| Region score (`uli`) | +4.6 | −8.6 |
+| Region score (`uli`) | 24.2 | 2.4 |
 | Areas with a value | 13,765 of 14,252 manzanas | 4,084 of 14,988 lots |
 | Median (P25–P75), weighted | 500 m (341 m – 730 m) | 1,039 m (518 m – 1,462 m) |
 | Range | 58 m – 2,777 m | 33 m – 3,051 m |
 | Nothing within the distance searched | 1.0% | 69.2% |
-| Score: median (P25–P75) (`uli`) | −6.0 (−9.9 – +13.0) | −10.1 (−10.1 – −10.1) |
+| Score: median (P25–P75) (`uli`) | 6.6 (0.2 – 38.1) | 0.0 (0.0 – 0.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
@@ -127,7 +127,7 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 
 - Study region: 22.9% of the population live within 300 m of a primary school; on average the nearest is 525 m away.
 - Condesa: 1.9% of the population live within 300 m of a primary school; on average the nearest is 1,013 m away.
-- For the study region as a whole the value is 525 m; in Condesa, 1,013 m. Condesa's score lies 8.6 points below the study region average (+4.6 for the study region).
+- For the study region as a whole the value is 525 m; in Condesa, 1,013 m. On the index's 0–100 scale, the indicator scores 24.2 for the study region and 2.4 for Condesa.
 
 ## Map
 

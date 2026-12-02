@@ -176,7 +176,9 @@ def render(spec, results, target, lang, words):
         lots.get(column, pd.Series(dtype=float)),
     ])
     classes = classes_for(spec.get('breaks'), values)
-    palette = colours_for(len(classes), spec['direction'], spec['diverging'])
+    # a score on the fixed 0-100 scale is sequential, as on the dashboard
+    diverging = spec['diverging'] and (spec.get('breaks') or {}).get('scale') != '0-100'
+    palette = colours_for(len(classes), spec['direction'], diverging)
     digits = edge_digits(classes)
 
     def colours(frame):

@@ -2,9 +2,9 @@
 
 [← Volver al contenido](../README.md)
 
-> Promedio de las puntuaciones de los dominios del Índice de entornos vivibles para Mexicali, cada una resumen de sus subindicadores normalizados, menos una penalización por la variación entre dominios que premia un desempeño equilibrado. Se expresa en puntos por encima o por debajo del promedio de la región de estudio (0).
+> Promedio de las puntuaciones de los dominios del Índice de entornos vivibles para Mexicali, cada una resumen de sus subindicadores puntuados de 0 (un piso) a 100 (una meta), menos una penalización por la variación entre dominios que premia un desempeño equilibrado. En una escala de 0 a 100.
 
-El Índice de entornos vivibles se basa en el Índice ajustado de Mazziotta-Pareto (AMPI): cada subindicador se reescala de modo que 0 es el promedio de la región de estudio (su media en todos los puntos de muestra), y las puntuaciones son puntos por encima o por debajo de él. Cada dominio es la media ponderada de sus subindicadores menos una penalización por el desequilibrio entre ellos, y el índice es, del mismo modo, la media de los dominios menos una penalización por el desequilibrio entre dominios. Un subindicador que atañe a varios dominios cuenta en cada uno con una parte igual de su peso (un tercio en cada uno de tres), de modo que en total no pesa más que uno de un solo dominio. Se calcula en puntos de muestra a lo largo de la red peatonal, se promedia a las celdas de la cuadrícula y, ponderado por población, a áreas mayores.
+El Índice de entornos vivibles se basa en el Índice ajustado de Mazziotta-Pareto (AMPI): cada subindicador se puntúa entre metas fijas, de 0 en un piso (por ejemplo, ninguna escuela al alcance) a 100 en una meta (una a la puerta), de modo que las puntuaciones comparten una escala y no dependen del promedio de la región de estudio. Cada dominio es la media ponderada de sus subindicadores menos una penalización por el desequilibrio entre ellos, y el índice es, del mismo modo, la media de los dominios menos una penalización por el desequilibrio entre dominios. Un subindicador que atañe a varios dominios cuenta en cada uno con una parte igual de su peso (un tercio en cada uno de tres), de modo que en total no pesa más que uno de un solo dominio. Se calcula en puntos de muestra a lo largo de la red peatonal, se promedia a las celdas de la cuadrícula y, ponderado por población, a áreas mayores. Las metas son provisionales (diciembre de 2026); la caminabilidad y los subíndices de vulnerabilidad al calor siguen siendo relativos a la ciudad por construcción.
 
 Índice publicado: la caminabilidad entra atenuada por el confort térmico diurno (`sp_walk_idx_300_tm`), y el confort térmico no se puntúa por separado. Véase también la variante [Índice de entornos vivibles para Mexicali: Caminabilidad (300 m), sin atenuación por confort térmico](uli_plain.md).
 
@@ -12,13 +12,13 @@ El Índice de entornos vivibles se basa en el Índice ajustado de Mazziotta-Pare
 
 | Dominios | n | Puntuación de la región: Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|---|
-| [Entorno medioambiental](domain_ambient_environment.md) | 8 | −2.6 | +2.3 |
-| [Ambiente construido](domain_built_environment.md) | 8 | +2.0 | −17.8 |
-| [Desarrollo económico](domain_economic_development.md) | 6 | +1.9 | −14.8 |
+| [Entorno medioambiental](domain_ambient_environment.md) | 8 | 30.4 | 37.3 |
+| [Ambiente construido](domain_built_environment.md) | 8 | 39.3 | 10.7 |
+| [Desarrollo económico](domain_economic_development.md) | 6 | 56.7 | 29.1 |
 | [Vivienda](domain_housing.md) | – | – | – |
-| [Movilidad y transporte](domain_mobility_transport.md) | 10 | +2.4 | −15.4 |
-| [Seguridad y protección](domain_safety.md) | 5 | +2.2 | −20.7 |
-| [Infraestructura social](domain_social_infrastructure.md) | 13 | +2.4 | −12.1 |
+| [Movilidad y transporte](domain_mobility_transport.md) | 10 | 42.6 | 15.1 |
+| [Seguridad y protección](domain_safety.md) | 5 | 63.9 | 28.5 |
+| [Infraestructura social](domain_social_infrastructure.md) | 13 | 27.2 | 3.9 |
 | [Características sociodemográficas](domain_sociodemographics.md) | – | – | – |
 
 ## Método: teoría
@@ -62,22 +62,22 @@ Una herramienta que recalcula manzanas o lotes con pesos elegidos por el usuario
 
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
-| Puntuación de la región (`uli`) | +1.0 | −13.8 |
-| Puntuación de la región (`uli_mean`) | +1.4 | −12.9 |
-| Puntuación de la región (`uli_penalty`) | 0.39 | 0.96 |
+| Puntuación de la región (`uli`) | 41.4 | 19.7 |
+| Puntuación de la región (`uli_mean`) | 43.3 | 21.1 |
+| Puntuación de la región (`uli_penalty`) | 1.96 | 1.39 |
 | Áreas con valor | 14,145 de 14,252 manzanas | 12,186 de 14,988 lotes |
-| Mediana (P25–P75), ponderada | +0.9 (−3.1 – +4.1) | −12.6 (−17.8 – −11.1) |
-| Rango | −20.3 – +14.9 | −20.7 – −3.7 |
+| Mediana (P25–P75), ponderada | 40.9 (34.4 – 46.4) | 20.6 (14.6 – 23.3) |
+| Rango | 11.2 – 68.3 | 7.6 – 35.6 |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
-- La región de estudio (Mexicali con Condesa) puntúa +1.0, y Condesa −13.8: 13.8 puntos por debajo del promedio de la región de estudio. La penalización mide el desequilibrio entre dominios (`_penalty`, sin centrar).
+- En la escala de 0 a 100, la región de estudio (Mexicali con Condesa) puntúa 41.4 y Condesa 19.7. Cada indicador se puntúa entre metas fijas y provisionales, de 0 en un piso a 100 en una meta (R11). La penalización mide el desequilibrio entre dominios (`_penalty`), en puntos de la misma escala.
 
 ## Mapa
 
 ![Índice de entornos vivibles para Mexicali](../../figures/es/uli.png)
 
-*Mapa. Índice de entornos vivibles para Mexicali: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.*
+*Mapa. Índice de entornos vivibles para Mexicali: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.*
 
 ## Fuentes declaradas en la configuración
 

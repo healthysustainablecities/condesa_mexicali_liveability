@@ -106,10 +106,19 @@ def cell(text):
         '|', '\\|').strip()
 
 
+# Whether scores are on the fixed 0-100 scale (`scale: '0-100'`), read from
+# the index's structure when the manual is built: there a score is shown as it
+# is, otherwise as points above or below the study region average, signed.
+ABSOLUTE = False
+
+
 def signed(value, digits=1, lang='en'):
+    """A score as it is read: 41.6 on the 0-100 scale, else +3.9 or −1.6."""
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return '–'
     text = fmt(value, digits, lang)
+    if ABSOLUTE:
+        return text
     return f'+{text}' if float(value) > 0 and text.strip('0.') else text
 
 
@@ -128,6 +137,8 @@ class Builder:
         self.langs = langs
         self.st = sources.strings
         self.structure = sources.structure
+        global ABSOLUTE
+        ABSOLUTE = (self.structure or {}).get('scale') == '0-100'
         self.ind = {i['id']: i for i in self.structure['indicators']}
         self.order = self.structure.get('order') or list(self.ind)
         self.domains = {
@@ -279,6 +290,8 @@ class Builder:
 
     def legend_unit(self, column, lang):
         units = self.units(column)
+        if units and str(units).startswith('score from 0'):
+            return self.t('map.score_unit_0_100', lang)
         if units and str(units).startswith('points'):
             return self.t('map.score_unit', lang)
         return LEGEND_UNIT.get(units, units or '')
@@ -350,8 +363,12 @@ class Builder:
                    caption_label):
         target = DOCS / 'figures' / lang / f'{name}.png'
         unit = self.legend_unit(column, lang)
+        breaks = self.s.breaks(column)
+        fixed = (breaks or {}).get('scale') == '0-100'
+        if fixed:
+            diverging = False
         spec = {
-            'column': column, 'breaks': self.s.breaks(column),
+            'column': column, 'breaks': breaks,
             'direction': direction, 'diverging': diverging, 'unit': unit,
             'title': caption_label, 'censored': self.s.censored(column),
         }
@@ -364,7 +381,9 @@ class Builder:
             maps.render(spec, self.r, target, lang, words)
         better = self.t('field.lower' if direction == 'lower_is_better'
                         else 'field.higher', lang)
-        if diverging:
+        if fixed:
+            caption = self.t('map.caption_score_0_100', lang, label=caption_label)
+        elif diverging:
             caption = self.t('map.caption_score', lang, label=caption_label)
         else:
             caption = self.t('map.caption_raw', lang, label=caption_label,
@@ -625,7 +644,13 @@ class Builder:
         if score_s:
             name, s = score_s[0]
             mxs, cds = s['region'].get('mexicali'), s['region'].get('condesa')
-            if cds is not None and raw_s:
+            if cds is not None and raw_s and ABSOLUTE:
+                out.append(self.t(
+                    'summary.mexicali_vs_condesa_0_100', lang,
+                    mx=self.value(raw, raw_s['region'].get('mexicali'), lang),
+                    cd=self.value(raw, raw_s['region'].get('condesa'), lang),
+                    mxs=signed(mxs, 1, lang), cds=signed(cds, 1, lang)))
+            elif cds is not None and raw_s:
                 direction = self.t('words.points_above' if cds >= 0 else 'words.points_below', lang)
                 out.append(self.t(
                     'summary.mexicali_vs_condesa', lang,
@@ -843,7 +868,12 @@ class Builder:
         table, _, score_s = self.results_table(lang, None, cols, here)
         lines += table + ['']
         s = score_s[0][1]['region']
-        if s.get('condesa') is not None:
+        if s.get('condesa') is not None and ABSOLUTE:
+            lines += [('- En la escala de 0 a 100, la región de estudio puntúa {mx} y Condesa {cd}.'
+                       if lang == 'es' else
+                       '- On the 0–100 scale, the study region scores {mx} and Condesa {cd}.').format(
+                mx=signed(s.get('mexicali'), 1, lang), cd=signed(s.get('condesa'), 1, lang)), '']
+        elif s.get('condesa') is not None:
             word = self.t('words.points_above' if s['condesa'] >= 0 else 'words.points_below', lang)
             lines += [('- La región de estudio puntúa {mx}; Condesa queda {gap} {dir} del promedio de la región de estudio.'
                        if lang == 'es' else
@@ -948,11 +978,17 @@ class Builder:
         lines += table + ['']
         s = score_s[0][1]['region']
         word = self.t('words.points_above' if (s.get('condesa') or 0) >= 0 else 'words.points_below', lang)
-        lines += [('- La región de estudio (Mexicali con Condesa) puntúa {mx}, y Condesa {cd}: {gap} {dir} del promedio de la región de estudio. La penalización mide el desequilibrio entre dominios (`_penalty`, sin centrar).'
+        if ABSOLUTE:
+            lines += [('- En la escala de 0 a 100, la región de estudio (Mexicali con Condesa) puntúa {mx} y Condesa {cd}. Cada indicador se puntúa entre metas fijas y provisionales, de 0 en un piso a 100 en una meta (R11). La penalización mide el desequilibrio entre dominios (`_penalty`), en puntos de la misma escala.'
+                       if lang == 'es' else
+                       '- On the 0–100 scale, the study region (Mexicali with Condesa) scores {mx} and Condesa {cd}. Each indicator is scored between fixed, provisional goalposts, from 0 at a floor to 100 at a target (R11). The penalty measures imbalance between domains (`_penalty`), in points of the same scale.').format(
+                mx=signed(s.get('mexicali'), 1, lang), cd=signed(s.get('condesa'), 1, lang)), '']
+        else:
+            lines += [('- La región de estudio (Mexicali con Condesa) puntúa {mx}, y Condesa {cd}: {gap} {dir} del promedio de la región de estudio. La penalización mide el desequilibrio entre dominios (`_penalty`, sin centrar).'
                    if lang == 'es' else
                    '- The study region (Mexicali with Condesa) scores {mx}, and Condesa {cd}: {gap} {dir} the study region average. The penalty measures imbalance between domains (`_penalty`, not centred).').format(
             mx=signed(s.get('mexicali'), 1, lang), cd=signed(s.get('condesa'), 1, lang),
-            gap=fmt(abs(s.get('condesa') or 0), 1), dir=word), '']
+                gap=fmt(abs(s.get('condesa') or 0), 1), dir=word), '']
         lines += [f"## {e('map')}", '']
         lines += self.map_figure(lang, here, name, columns['index'], 'higher_is_better', True, title) + ['']
         provisional = label((self.s.indicators_json['text']['methods'] or {}).get('provisional'), lang)

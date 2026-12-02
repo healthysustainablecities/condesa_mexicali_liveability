@@ -41,18 +41,18 @@ La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de la
 
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
-| Puntuación de la región (`uli`) | +2.4 | −12.1 |
-| Puntuación de la región (`uli_plain`) | +2.3 | −11.6 |
+| Puntuación de la región (`uli`) | 27.2 | 3.9 |
+| Puntuación de la región (`uli_plain`) | 27.7 | 4.6 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
-| Mediana (P25–P75), ponderada | +0.4 (−6.3 – +7.0) | −12.6 (−14.4 – −11.6) |
-| Rango | −17.4 – +33.7 | −15.2 – +8.5 |
+| Mediana (P25–P75), ponderada | 23.1 (12.0 – 34.9) | 2.6 (1.4 – 3.9) |
+| Rango | 0.3 – 82.2 | 0.7 – 37.3 |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
-- La región de estudio puntúa +2.4; Condesa queda 12.1 puntos por debajo del promedio de la región de estudio.
+- En la escala de 0 a 100, la región de estudio puntúa 27.2 y Condesa 3.9.
 
 ## Mapa
 
 ![Infraestructura social](../../figures/es/domain_social_infrastructure.png)
 
-*Mapa. Infraestructura social: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.*
+*Mapa. Infraestructura social: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.*

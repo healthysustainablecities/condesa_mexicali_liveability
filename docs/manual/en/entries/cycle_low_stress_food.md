@@ -109,12 +109,12 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 826 m | 1,025 m |
-| Region score (`uli`) | +10.4 | −27.9 |
+| Region score (`uli`) | 72.7 | 9.4 |
 | Areas with a value | 12,510 of 14,252 manzanas | 1,530 of 14,988 lots |
 | Median (P25–P75), weighted | 677 m (418 m – 1,062 m) | 550 m (402 m – 743 m) |
 | Range | 10 m – 5,552 m | 57 m – 5,142 m |
 | Nothing within the distance searched | 9.3% | 88.5% |
-| Score: median (P25–P75) (`uli`) | +20.5 (−2.4 – +24.7) | −33.5 (−33.5 – −33.5) |
+| Score: median (P25–P75) (`uli`) | 89.4 (51.6 – 96.4) | 0.0 (0.0 – 0.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
@@ -122,7 +122,7 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 
 - Study region: On average the nearest fresh food or convenience store is 826 m away by low-stress streets.
 - Condesa: On average the nearest fresh food or convenience store is 1,025 m away by low-stress streets.
-- For the study region as a whole the value is 826 m; in Condesa, 1,025 m. Condesa's score lies 27.9 points below the study region average (+10.4 for the study region).
+- For the study region as a whole the value is 826 m; in Condesa, 1,025 m. On the index's 0–100 scale, the indicator scores 72.7 for the study region and 9.4 for Condesa.
 
 ## Map
 

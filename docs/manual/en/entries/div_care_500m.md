@@ -100,17 +100,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 0.09 | 0.00 |
-| Region score (`uli`) | +1.7 | −3.6 |
+| Region score (`uli`) | 8.9 | 0.0 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 0.00 (0.00 – 0.00) | 0.00 (0.00 – 0.00) |
 | Range | 0.00 – 1.00 | 0.00 – 0.00 |
-| Score: median (P25–P75) (`uli`) | −3.6 (−3.6 – −3.6) | −3.6 (−3.6 – −3.6) |
+| Score: median (P25–P75) (`uli`) | 0.0 (0.0 – 0.0) | 0.0 (0.0 – 0.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Mean diversity of care services within a 500 m walk: 0.09 (0 = one kind or none, 1 = every kind equally).
 - Condesa: Mean diversity of care services within a 500 m walk: 0.00 (0 = one kind or none, 1 = every kind equally).
-- For the study region as a whole the value is 0.09; in Condesa, 0.00. Condesa's score lies 3.6 points below the study region average (+1.7 for the study region).
+- For the study region as a whole the value is 0.09; in Condesa, 0.00. On the index's 0–100 scale, the indicator scores 8.9 for the study region and 0.0 for Condesa.
 
 ## Map
 

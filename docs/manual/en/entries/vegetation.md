@@ -122,17 +122,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 0.08 | 0.05 |
-| Region score (`uli`) | −0.2 | −1.8 |
+| Region score (`uli`) | 26.6 | 20.7 |
 | Areas with a value | 14,200 of 14,252 manzanas | 11,279 of 14,988 lots |
 | Median (P25–P75), weighted | 0.07 (0.06 – 0.08) | 0.04 (0.03 – 0.06) |
 | Range | −0.03 – 0.61 | −0.08 – 0.34 |
-| Score: median (P25–P75) (`uli`) | −0.4 (−1.4 – +0.8) | −2.3 (−3.3 – −0.8) |
+| Score: median (P25–P75) (`uli`) | 25.8 (22.2 – 30.3) | 19.0 (15.2 – 24.3) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Mean vegetation index (NDVI) of 0.08.
 - Condesa: Mean vegetation index (NDVI) of 0.05.
-- For the study region as a whole the value is 0.08; in Condesa, 0.05. Condesa's score lies 1.8 points below the study region average (−0.2 for the study region).
+- For the study region as a whole the value is 0.08; in Condesa, 0.05. On the index's 0–100 scale, the indicator scores 26.6 for the study region and 20.7 for Condesa.
 
 ## Map
 

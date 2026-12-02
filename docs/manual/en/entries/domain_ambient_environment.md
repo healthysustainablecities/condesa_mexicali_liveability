@@ -36,18 +36,18 @@ The domain score is the weighted Mazziotta–Pareto composite of its indicators'
 
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
-| Region score (`uli`) | −2.6 | +2.3 |
-| Region score (`uli_plain`) | −1.8 | +1.0 |
+| Region score (`uli`) | 30.4 | 37.3 |
+| Region score (`uli_plain`) | 29.8 | 34.7 |
 | Areas with a value | 14,148 of 14,252 manzanas | 13,265 of 14,988 lots |
-| Median (P25–P75), weighted | −2.0 (−5.7 – +1.1) | +3.0 (+1.0 – +4.2) |
-| Range | −12.3 – +16.3 | −4.5 – +10.2 |
+| Median (P25–P75), weighted | 31.2 (25.6 – 36.4) | 38.4 (35.2 – 40.8) |
+| Range | 14.1 – 62.3 | 24.5 – 52.0 |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
-- The study region scores −2.6; Condesa lies 2.3 points above the study region average.
+- On the 0–100 scale, the study region scores 30.4 and Condesa 37.3.
 
 ## Map
 
 ![Ambient environment](../../figures/en/domain_ambient_environment.png)
 
-*Map. Ambient environment: score by manzana across the study region and by lot in Condesa (inset), in points from the study region average (0); blue is better.*
+*Map. Ambient environment: score by manzana across the study region and by lot in Condesa (inset), from 0 (a floor) to 100 (a target), against fixed, provisional goalposts; higher is better.*

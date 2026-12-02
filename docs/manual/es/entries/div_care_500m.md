@@ -100,17 +100,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 0.09 | 0.00 |
-| Puntuación de la región (`uli`) | +1.7 | −3.6 |
+| Puntuación de la región (`uli`) | 8.9 | 0.0 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 0.00 (0.00 – 0.00) | 0.00 (0.00 – 0.00) |
 | Rango | 0.00 – 1.00 | 0.00 – 0.00 |
-| Puntuación: mediana (P25–P75) (`uli`) | −3.6 (−3.6 – −3.6) | −3.6 (−3.6 – −3.6) |
+| Puntuación: mediana (P25–P75) (`uli`) | 0.0 (0.0 – 0.0) | 0.0 (0.0 – 0.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: Diversidad media de servicios de cuidado a 500 m a pie: 0.09 (0 = un tipo o ninguno, 1 = todos los tipos por igual).
 - Condesa: Diversidad media de servicios de cuidado a 500 m a pie: 0.00 (0 = un tipo o ninguno, 1 = todos los tipos por igual).
-- Para la región de estudio en su conjunto, el valor es 0.09; en Condesa, 0.00. La puntuación de Condesa queda 3.6 puntos por debajo del promedio de la región de estudio (+1.7 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 0.09; en Condesa, 0.00. En la escala de 0 a 100 del índice, el indicador puntúa 8.9 en la región de estudio y 0.0 en Condesa.
 
 ## Mapa
 

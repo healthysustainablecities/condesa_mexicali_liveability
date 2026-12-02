@@ -109,12 +109,12 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 797 m | 590 m |
-| Puntuación de la región (`uli`) | −3.9 | +7.8 |
+| Puntuación de la región (`uli`) | 35.8 | 55.3 |
 | Áreas con valor | 12,412 de 14,252 manzanas | 12,866 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 771 m (454 m – 1,111 m) | 472 m (338 m – 665 m) |
 | Rango | 0 m – 1,937 m | 8 m – 1,848 m |
 | Nada a la distancia buscada | 13.5% | 3.0% |
-| Puntuación: mediana (P25–P75) (`uli`) | +3.5 (−25.4 – +12.5) | +19.6 (+4.6 – +19.6) |
+| Puntuación: mediana (P25–P75) (`uli`) | 48.1 (0.0 – 63.2) | 75.0 (50.0 – 75.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
@@ -122,7 +122,7 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 
 - Región de estudio: 23.7% de la población vive a menos de 500 m de un cuerpo de agua; en promedio, el más cercano está a 797 m.
 - Condesa: 53.0% de la población vive a menos de 500 m de un cuerpo de agua; en promedio, el más cercano está a 590 m.
-- Para la región de estudio en su conjunto, el valor es 797 m; en Condesa, 590 m. La puntuación de Condesa queda 7.8 puntos por encima del promedio de la región de estudio (−3.9 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 797 m; en Condesa, 590 m. En la escala de 0 a 100 del índice, el indicador puntúa 35.8 en la región de estudio y 55.3 en Condesa.
 
 ## Mapa
 

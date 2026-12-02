@@ -113,17 +113,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 99.4% | 62.6% |
-| Puntuación de la región (`uli`) | +3.6 | −18.5 |
+| Puntuación de la región (`uli`) | 99.4 | 62.6 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 100.0% (100.0% – 100.0%) | 100.0% (0.0% – 100.0%) |
 | Rango | 0.0% – 100.0% | 0.0% – 100.0% |
-| Puntuación: mediana (P25–P75) (`uli`) | +3.9 (+3.9 – +3.9) | +3.9 (−56.1 – +3.9) |
+| Puntuación: mediana (P25–P75) (`uli`) | 100.0 (100.0 – 100.0) | 100.0 (0.0 – 100.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: 99.4% de la población vive a menos de 1 km a pie de un establecimiento manufacturero.
 - Condesa: 62.6% de la población vive a menos de 1 km a pie de un establecimiento manufacturero.
-- Para la región de estudio en su conjunto, el valor es 99.4%; en Condesa, 62.6%. La puntuación de Condesa queda 18.5 puntos por debajo del promedio de la región de estudio (+3.6 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 99.4%; en Condesa, 62.6%. En la escala de 0 a 100 del índice, el indicador puntúa 99.4 en la región de estudio y 62.6 en Condesa.
 
 ## Mapa
 

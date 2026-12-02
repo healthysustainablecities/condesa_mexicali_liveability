@@ -219,9 +219,25 @@ function valueExpression(classification) {
     classification.expression || ['get', classification.column], SENTINEL];
 }
 
+/**
+ * `build(value)` with the area's value computed once.  A computed score's
+ * expression is large (every indicator, domain and penalty), and each class
+ * test would otherwise repeat it: ten classes made a 245 KB expression that
+ * evaluated the index ten times per feature, and the tiles never finished
+ * loading.  So it is bound with `let` and the tests read the variable.
+ */
+function withValue(classification, build) {
+  const value = valueExpression(classification);
+  if (!classification.expression) return build(value);
+  return ['let', 'class_value', value, build(['var', 'class_value'])];
+}
+
 /** Fill colour for the whole layer, before any legend isolation. */
 export function fillExpression(classification) {
-  const value = valueExpression(classification);
+  return withValue(classification, (value) => fillCases(classification, value));
+}
+
+function fillCases(classification, value) {
   const expression = ['case'];
   // a distance missing because nothing was found within the distance
   // searched, where access at the largest band is 0
@@ -238,7 +254,19 @@ export function fillExpression(classification) {
     expression.push(NO_DATA);
     return expression;
   }
-  classification.classes.forEach((cls, i) => {
+  // one `step` reads the value once, where a test per class would read it
+  // once per class -- which matters for a computed score (see withValue).
+  // The outer classes are open, as classTests makes them.
+  const classes = classification.classes;
+  const stops = classes.slice(1).map((cls) => cls.min);
+  const ascending = stops.every((s, i) => typeof s === 'number'
+    && Number.isFinite(s) && (i === 0 || s > stops[i - 1]));
+  if (classes.length > 1 && ascending) {
+    expression.push(['step', value, classes[0].color,
+      ...classes.slice(1).flatMap((cls) => [cls.min, cls.color])]);
+    return expression;
+  }
+  classes.forEach((cls, i) => {
     expression.push(combine(classTests(classification, i, value)), cls.color);
   });
   expression.push(NO_DATA);
@@ -249,13 +277,14 @@ export function fillExpression(classification) {
 export function classFilter(classification, index) {
   const cls = classification.classes[index];
   if (!cls) return ['boolean', false];
-  const value = valueExpression(classification);
-  if (classification.kind === 'categories') {
-    return ['==', value, cls.value];
-  }
-  return ['all',
-    ['!=', value, SENTINEL],
-    ...classTests(classification, index, value)];
+  return withValue(classification, (value) => {
+    if (classification.kind === 'categories') {
+      return ['==', value, cls.value];
+    }
+    return ['all',
+      ['!=', value, SENTINEL],
+      ...classTests(classification, index, value)];
+  });
 }
 
 /**

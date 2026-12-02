@@ -28,22 +28,6 @@ Todas las variables del tablero general y del GeoPackage de resultados, del dicc
 | `avg_count_walk_care__social_assistance_1500m` | Número medio alcanzable a 1500 m: Diversidad de servicios de cuidado — red: Caminando | count |
 | `avg_count_walk_care__social_assistance_300m` | Número medio alcanzable a 300 m: Diversidad de servicios de cuidado — red: Caminando | count |
 | `avg_count_walk_care__social_assistance_500m` | Número medio alcanzable a 500 m: Diversidad de servicios de cuidado — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__community_1000m` | Número medio alcanzable a 1000 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__community_1500m` | Número medio alcanzable a 1500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__community_300m` | Número medio alcanzable a 300 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__community_500m` | Número medio alcanzable a 500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__culture_1000m` | Número medio alcanzable a 1000 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__culture_1500m` | Número medio alcanzable a 1500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__culture_300m` | Número medio alcanzable a 300 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__culture_500m` | Número medio alcanzable a 500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__recreation_1000m` | Número medio alcanzable a 1000 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__recreation_1500m` | Número medio alcanzable a 1500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__recreation_300m` | Número medio alcanzable a 300 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__recreation_500m` | Número medio alcanzable a 500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__sport_1000m` | Número medio alcanzable a 1000 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__sport_1500m` | Número medio alcanzable a 1500 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__sport_300m` | Número medio alcanzable a 300 m: Diversidad comunitaria — red: Caminando | count |
-| `avg_count_walk_community_culture_recreation__sport_500m` | Número medio alcanzable a 500 m: Diversidad comunitaria — red: Caminando | count |
 | `avg_count_walk_education__preschool_1000m` | Número medio alcanzable a 1000 m: Diversidad educativa — red: Caminando | count |
 | `avg_count_walk_education__preschool_1500m` | Número medio alcanzable a 1500 m: Diversidad educativa — red: Caminando | count |
 | `avg_count_walk_education__preschool_300m` | Número medio alcanzable a 300 m: Diversidad educativa — red: Caminando | count |
@@ -112,10 +96,7 @@ Todas las variables del tablero general y del GeoPackage de resultados, del dicc
 | `avg_diversity_walk_care_1500m` | Diversidad de servicios de cuidado, a 1500 m — red: Caminando | index 0-1 |
 | `avg_diversity_walk_care_300m` | Diversidad de servicios de cuidado, a 300 m — red: Caminando | index 0-1 |
 | `avg_diversity_walk_care_500m` | Diversidad de servicios de cuidado, a 500 m — red: Caminando | index 0-1 |
-| `avg_diversity_walk_community_culture_recreation_1000m` | Diversidad comunitaria, a 1000 m — red: Caminando | index 0-1 |
-| `avg_diversity_walk_community_culture_recreation_1500m` | Diversidad comunitaria, a 1500 m — red: Caminando | index 0-1 |
-| `avg_diversity_walk_community_culture_recreation_300m` | Diversidad comunitaria, a 300 m — red: Caminando | index 0-1 |
-| `avg_diversity_walk_community_culture_recreation_500m` | Diversidad comunitaria, a 500 m — red: Caminando | index 0-1 |
+| `avg_diversity_walk_community_culture_recreation_500m` | Average diversity (0-1) of the 'community culture recreation' destination sub-types reachable within 500 m along the pedestrian network: the Shannon entropy of the counts of each sub-type, normalised by the number of sub-types defined, so that 1 is an even spread across all of them and 0 is one sub-type only, or nothing reachable at all | index 0-1 |
 | `avg_diversity_walk_education_1000m` | Diversidad educativa, a 1000 m — red: Caminando | index 0-1 |
 | `avg_diversity_walk_education_1500m` | Diversidad educativa, a 1500 m — red: Caminando | index 0-1 |
 | `avg_diversity_walk_education_300m` | Diversidad educativa, a 300 m — red: Caminando | index 0-1 |
@@ -132,10 +113,6 @@ Todas las variables del tablero general y del GeoPackage de resultados, del dicc
 | `avg_richness_walk_care_1500m` | Diversidad de servicios de cuidado, a 1500 m — red: Caminando | index 0-1 |
 | `avg_richness_walk_care_300m` | Diversidad de servicios de cuidado, a 300 m — red: Caminando | index 0-1 |
 | `avg_richness_walk_care_500m` | Diversidad de servicios de cuidado, a 500 m — red: Caminando | index 0-1 |
-| `avg_richness_walk_community_culture_recreation_1000m` | Diversidad comunitaria, a 1000 m — red: Caminando | index 0-1 |
-| `avg_richness_walk_community_culture_recreation_1500m` | Diversidad comunitaria, a 1500 m — red: Caminando | index 0-1 |
-| `avg_richness_walk_community_culture_recreation_300m` | Diversidad comunitaria, a 300 m — red: Caminando | index 0-1 |
-| `avg_richness_walk_community_culture_recreation_500m` | Diversidad comunitaria, a 500 m — red: Caminando | index 0-1 |
 | `avg_richness_walk_education_1000m` | Diversidad educativa, a 1000 m — red: Caminando | index 0-1 |
 | `avg_richness_walk_education_1500m` | Diversidad educativa, a 1500 m — red: Caminando | index 0-1 |
 | `avg_richness_walk_education_300m` | Diversidad educativa, a 300 m — red: Caminando | index 0-1 |
@@ -500,53 +477,53 @@ Todas las variables del tablero general y del GeoPackage de resultados, del dicc
 
 | Variable | Descripción | Unidades |
 |---|---|---|
-| `index_uli` | Índice de entornos vivibles para Mexicali | points from the reference (0 = study region average) |
-| `index_uli__adaptive_capability` | Índice de entornos vivibles para Mexicali · Capacidad de adaptación al calor (GUHVI) | points from the reference (0 = study region average) |
-| `index_uli__ambient_environment` | Entorno medioambiental | points from the reference (0 = study region average) |
-| `index_uli__block_size` | Índice de entornos vivibles para Mexicali · Tamaño de manzana (perímetro) | points from the reference (0 = study region average) |
-| `index_uli__blue_space` | Índice de entornos vivibles para Mexicali · Espacios azules naturales cercanos | points from the reference (0 = study region average) |
-| `index_uli__built_environment` | Ambiente construido | points from the reference (0 = study region average) |
-| `index_uli__care_support` | Índice de entornos vivibles para Mexicali · Servicios de cuidado a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__ccr_any` | Índice de entornos vivibles para Mexicali · Comunidad, cultura y recreación a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__convenience` | Índice de entornos vivibles para Mexicali · Tiendas de conveniencia a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__cycle_low_stress_food` | Índice de entornos vivibles para Mexicali · Alimentos a menos de 1.5 km en bicicleta de bajo estrés | points from the reference (0 = study region average) |
-| `index_uli__div_care_500m` | Índice de entornos vivibles para Mexicali · Diversidad de servicios de cuidado a 500 m | points from the reference (0 = study region average) |
-| `index_uli__div_ccr_500m` | Índice de entornos vivibles para Mexicali · Diversidad de comunidad, cultura y recreación a 500 m | points from the reference (0 = study region average) |
-| `index_uli__div_education_500m` | Índice de entornos vivibles para Mexicali · Diversidad educativa a 500 m | points from the reference (0 = study region average) |
-| `index_uli__div_fresh_food_500m` | Índice de entornos vivibles para Mexicali · Diversidad de alimentos frescos a 500 m | points from the reference (0 = study region average) |
-| `index_uli__div_health_500m` | Índice de entornos vivibles para Mexicali · Diversidad de servicios de salud a 500 m | points from the reference (0 = study region average) |
-| `index_uli__economic_development` | Desarrollo económico | points from the reference (0 = study region average) |
-| `index_uli__fire_3km` | Índice de entornos vivibles para Mexicali · Estación de bomberos a menos de 3 km | points from the reference (0 = study region average) |
-| `index_uli__fresh_food` | Índice de entornos vivibles para Mexicali · Alimentos frescos a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__heat_exposure` | Índice de entornos vivibles para Mexicali · Exposición al calor (GUHVI) | points from the reference (0 = study region average) |
-| `index_uli__heat_sensitivity` | Índice de entornos vivibles para Mexicali · Sensibilidad al calor (GUHVI) | points from the reference (0 = study region average) |
-| `index_uli__job_diversity` | Índice de entornos vivibles para Mexicali · Diversidad de empleos | points from the reference (0 = study region average) |
-| `index_uli__lpugs` | Índice de entornos vivibles para Mexicali · Gran espacio verde público a menos de 500 m | points from the reference (0 = study region average) |
-| `index_uli__major_roads` | Índice de entornos vivibles para Mexicali · Proximidad a vialidades principales | points from the reference (0 = study region average) |
-| `index_uli__manufacturing_1000m` | Índice de entornos vivibles para Mexicali · Manufactura a menos de 1 km | points from the reference (0 = study region average) |
-| `index_uli__mobility_transport` | Movilidad y transporte | points from the reference (0 = study region average) |
-| `index_uli__parks` | Índice de entornos vivibles para Mexicali · Parques a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__petrol_250m` | Índice de entornos vivibles para Mexicali · A 250 m o más de gasolineras | points from the reference (0 = study region average) |
-| `index_uli__police_2km` | Índice de entornos vivibles para Mexicali · Estación de policía a menos de 2 km | points from the reference (0 = study region average) |
-| `index_uli__primary_healthcare` | Índice de entornos vivibles para Mexicali · Atención primaria de salud a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__primary_school` | Índice de entornos vivibles para Mexicali · Escuelas primarias a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__public_transport` | Índice de entornos vivibles para Mexicali · Transporte público a menos de 300 m | points from the reference (0 = study region average) |
-| `index_uli__safety` | Seguridad y protección | points from the reference (0 = study region average) |
-| `index_uli__social_infrastructure` | Infraestructura social | points from the reference (0 = study region average) |
-| `index_uli__vegetation` | Índice de entornos vivibles para Mexicali · Cobertura vegetal (NDVI) | points from the reference (0 = study region average) |
-| `index_uli__walkability` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), atenuada por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_mean` | Índice de entornos vivibles para Mexicali · nivel medio, antes de la penalización | points from the reference (0 = study region average) |
+| `index_uli` | Índice de entornos vivibles para Mexicali | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__adaptive_capability` | Índice de entornos vivibles para Mexicali · Capacidad de adaptación al calor (GUHVI) | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__ambient_environment` | Entorno medioambiental | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__block_size` | Índice de entornos vivibles para Mexicali · Tamaño de manzana (perímetro) | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__blue_space` | Índice de entornos vivibles para Mexicali · Espacios azules naturales cercanos | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__built_environment` | Ambiente construido | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__care_support` | Índice de entornos vivibles para Mexicali · Servicios de cuidado a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__ccr_any` | Índice de entornos vivibles para Mexicali · Comunidad, cultura y recreación a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__convenience` | Índice de entornos vivibles para Mexicali · Tiendas de conveniencia a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__cycle_low_stress_food` | Índice de entornos vivibles para Mexicali · Alimentos a menos de 1.5 km en bicicleta de bajo estrés | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__div_care_500m` | Índice de entornos vivibles para Mexicali · Diversidad de servicios de cuidado a 500 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__div_ccr_500m` | Índice de entornos vivibles para Mexicali · Diversidad de comunidad, cultura y recreación a 500 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__div_education_500m` | Índice de entornos vivibles para Mexicali · Diversidad educativa a 500 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__div_fresh_food_500m` | Índice de entornos vivibles para Mexicali · Diversidad de alimentos frescos a 500 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__div_health_500m` | Índice de entornos vivibles para Mexicali · Diversidad de servicios de salud a 500 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__economic_development` | Desarrollo económico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__fire_3km` | Índice de entornos vivibles para Mexicali · Estación de bomberos a menos de 3 km | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__fresh_food` | Índice de entornos vivibles para Mexicali · Alimentos frescos a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__heat_exposure` | Índice de entornos vivibles para Mexicali · Exposición al calor (GUHVI) | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__heat_sensitivity` | Índice de entornos vivibles para Mexicali · Sensibilidad al calor (GUHVI) | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__job_diversity` | Índice de entornos vivibles para Mexicali · Diversidad de empleos | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__lpugs` | Índice de entornos vivibles para Mexicali · Gran espacio verde público a menos de 500 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__major_roads` | Índice de entornos vivibles para Mexicali · Proximidad a vialidades principales | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__manufacturing_1000m` | Índice de entornos vivibles para Mexicali · Manufactura a menos de 1 km | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__mobility_transport` | Movilidad y transporte | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__parks` | Índice de entornos vivibles para Mexicali · Parques a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__petrol_250m` | Índice de entornos vivibles para Mexicali · A 250 m o más de gasolineras | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__police_2km` | Índice de entornos vivibles para Mexicali · Estación de policía a menos de 2 km | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__primary_healthcare` | Índice de entornos vivibles para Mexicali · Atención primaria de salud a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__primary_school` | Índice de entornos vivibles para Mexicali · Escuelas primarias a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__public_transport` | Índice de entornos vivibles para Mexicali · Transporte público a menos de 300 m | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__safety` | Seguridad y protección | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__social_infrastructure` | Infraestructura social | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__vegetation` | Índice de entornos vivibles para Mexicali · Cobertura vegetal (NDVI) | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli__walkability` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), atenuada por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_mean` | Índice de entornos vivibles para Mexicali · nivel medio, antes de la penalización | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
 | `index_uli_penalty` | Índice de entornos vivibles para Mexicali · penalización por desequilibrio | index (100 = reference) |
-| `index_uli_plain` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__ambient_environment` | Entorno medioambiental · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__built_environment` | Ambiente construido · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__economic_development` | Desarrollo económico · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__mobility_transport` | Movilidad y transporte · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__safety` | Seguridad y protección · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__social_infrastructure` | Infraestructura social · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__thermal_comfort` | Índice de entornos vivibles para Mexicali · Confort térmico diurno · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain__walkability` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), atenuada por confort térmico · Caminabilidad (300 m), sin atenuación por confort térmico | points from the reference (0 = study region average) |
-| `index_uli_plain_mean` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), sin atenuación por confort térmico · nivel medio, antes de la penalización | points from the reference (0 = study region average) |
+| `index_uli_plain` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__ambient_environment` | Entorno medioambiental · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__built_environment` | Ambiente construido · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__economic_development` | Desarrollo económico · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__mobility_transport` | Movilidad y transporte · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__safety` | Seguridad y protección · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__social_infrastructure` | Infraestructura social · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__thermal_comfort` | Índice de entornos vivibles para Mexicali · Confort térmico diurno · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain__walkability` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), atenuada por confort térmico · Caminabilidad (300 m), sin atenuación por confort térmico | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
+| `index_uli_plain_mean` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), sin atenuación por confort térmico · nivel medio, antes de la penalización | score from 0 (every indicator at its lower goalpost) to 100 (every indicator at its upper goalpost) |
 | `index_uli_plain_penalty` | Índice de entornos vivibles para Mexicali · Caminabilidad (300 m), sin atenuación por confort térmico · penalización por desequilibrio | index (100 = reference) |
 
 ## Indicator estimates: walkability

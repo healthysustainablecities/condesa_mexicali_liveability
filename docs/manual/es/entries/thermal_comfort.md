@@ -129,17 +129,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 45.1 °C | 45.5 °C |
-| Puntuación de la región (`uli_plain`) | +3.8 | −5.6 |
+| Puntuación de la región (`uli_plain`) | 27.1 | 22.4 |
 | Áreas con valor | 14,200 de 14,252 manzanas | 7,766 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 44.3 °C (43.9 °C – 44.8 °C) | 45.9 °C (45.6 °C – 46.0 °C) |
 | Rango | 40.4 °C – 46.7 °C | 40.4 °C – 46.4 °C |
-| Puntuación: mediana (P25–P75) (`uli_plain`) | +3.3 (−0.4 – +6.2) | −5.9 (−8.3 – −3.4) |
+| Puntuación: mediana (P25–P75) (`uli_plain`) | 26.9 (25.1 – 28.4) | 22.3 (21.1 – 23.6) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: UTCI diurno medio de 45.1 °C en superficies peatonales en el día más caluroso de 2023.
 - Condesa: UTCI diurno medio de 45.5 °C en superficies peatonales en el día más caluroso de 2023.
-- Para la región de estudio en su conjunto, el valor es 45.1 °C; en Condesa, 45.5 °C. La puntuación de Condesa queda 5.6 puntos por debajo del promedio de la región de estudio (+3.8 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 45.1 °C; en Condesa, 45.5 °C. En la escala de 0 a 100 del índice, el indicador puntúa 27.1 en la región de estudio y 22.4 en Condesa.
 
 ## Mapa
 

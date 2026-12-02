@@ -105,17 +105,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 1,996 m | 414 m |
-| Puntuación de la región (`uli`) | −1.7 | +8.5 |
+| Puntuación de la región (`uli`) | 51.4 | 85.7 |
 | Áreas con valor | 14,200 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 1,848 m (1,075 m – 2,890 m) | 0 m (0 m – 949 m) |
 | Rango | 0 m – 16,859 m | 0 m – 2,115 m |
-| Puntuación: mediana (P25–P75) (`uli`) | +0.4 (−6.5 – +5.5) | +12.6 (+3.0 – +12.6) |
+| Puntuación: mediana (P25–P75) (`uli`) | 57.5 (33.3 – 75.4) | 100.0 (66.7 – 100.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: En promedio, 1,996 m de vialidades principales a 300 m.
 - Condesa: En promedio, 414 m de vialidades principales a 300 m.
-- Para la región de estudio en su conjunto, el valor es 1,996 m; en Condesa, 414 m. La puntuación de Condesa queda 8.5 puntos por encima del promedio de la región de estudio (−1.7 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 1,996 m; en Condesa, 414 m. En la escala de 0 a 100 del índice, el indicador puntúa 51.4 en la región de estudio y 85.7 en Condesa.
 
 ## Mapa
 

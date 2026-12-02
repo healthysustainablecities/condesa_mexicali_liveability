@@ -93,17 +93,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 59.7 | 33.8 |
-| Region score (`uli`) | −4.7 | +14.7 |
+| Region score (`uli`) | 33.8 | 66.2 |
 | Areas with a value | 14,148 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 67.3 (57.3 – 74.2) | 35.1 (30.3 – 39.1) |
 | Range | 4.2 – 81.2 | 10.5 – 48.5 |
-| Score: median (P25–P75) (`uli`) | −5.4 (−9.5 – +0.6) | +13.9 (+11.6 – +16.8) |
+| Score: median (P25–P75) (`uli`) | 32.7 (25.8 – 42.7) | 64.9 (60.9 – 69.7) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Heat sensitivity index of 59.7 (0-100; lower is better).
 - Condesa: Heat sensitivity index of 33.8 (0-100; lower is better).
-- For the study region as a whole the value is 59.7; in Condesa, 33.8. Condesa's score lies 14.7 points above the study region average (−4.7 for the study region).
+- For the study region as a whole the value is 59.7; in Condesa, 33.8. On the index's 0–100 scale, the indicator scores 33.8 for the study region and 66.2 for Condesa.
 
 ## Map
 

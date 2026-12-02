@@ -102,17 +102,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 677 m | 712 m |
-| Region score (`uli`) | +1.1 | +1.1 |
+| Region score (`uli`) | 84.1 | 81.7 |
 | Areas with a value | 14,200 of 14,252 manzanas | 12,690 of 14,988 lots |
 | Median (P25–P75), weighted | 457 m (358 m – 571 m) | 509 m (399 m – 837 m) |
 | Range | 53 m – 9,533 m | 101 m – 2,485 m |
-| Score: median (P25–P75) (`uli`) | +2.2 (+1.1 – +2.7) | +1.3 (+0.2 – +2.2) |
+| Score: median (P25–P75) (`uli`) | 92.4 (82.0 – 97.2) | 84.1 (73.7 – 92.8) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Blocks average 677 m in perimeter.
 - Condesa: Blocks average 712 m in perimeter.
-- For the study region as a whole the value is 677 m; in Condesa, 712 m. Condesa's score lies 1.1 points above the study region average (+1.1 for the study region).
+- For the study region as a whole the value is 677 m; in Condesa, 712 m. On the index's 0–100 scale, the indicator scores 84.1 for the study region and 81.7 for Condesa.
 
 ## Map
 

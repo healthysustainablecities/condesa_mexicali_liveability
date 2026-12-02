@@ -117,17 +117,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 8.2% | 0.0% |
-| Puntuación de la región (`uli`) | +0.1 | −4.8 |
+| Puntuación de la región (`uli`) | 8.2 | 0.0 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 0.0% (0.0% – 0.0%) | 0.0% (0.0% – 0.0%) |
 | Rango | 0.0% – 100.0% | 0.0% – 0.0% |
-| Puntuación: mediana (P25–P75) (`uli`) | −4.8 (−4.8 – −4.8) | −4.8 (−4.8 – −4.8) |
+| Puntuación: mediana (P25–P75) (`uli`) | 0.0 (0.0 – 0.0) | 0.0 (0.0 – 0.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: 8.2% de la población vive a menos de 500 m de un gran espacio verde público.
 - Condesa: 0.0% de la población vive a menos de 500 m de un gran espacio verde público.
-- Para la región de estudio en su conjunto, el valor es 8.2%; en Condesa, 0.0%. La puntuación de Condesa queda 4.8 puntos por debajo del promedio de la región de estudio (+0.1 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 8.2%; en Condesa, 0.0%. En la escala de 0 a 100 del índice, el indicador puntúa 8.2 en la región de estudio y 0.0 en Condesa.
 
 ## Mapa
 

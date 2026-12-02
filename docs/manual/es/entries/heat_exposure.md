@@ -99,17 +99,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 49.0 | 33.3 |
-| Puntuación de la región (`uli`) | +0.2 | +8.5 |
+| Puntuación de la región (`uli`) | 52.9 | 66.7 |
 | Áreas con valor | 14,148 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 45.6 (40.2 – 51.4) | 33.1 (23.1 – 38.5) |
 | Rango | 0.0 – 100.0 | 17.0 – 68.8 |
-| Puntuación: mediana (P25–P75) (`uli`) | +1.1 (−2.4 – +4.3) | +8.6 (+5.4 – +14.6) |
+| Puntuación: mediana (P25–P75) (`uli`) | 54.3 (48.6 – 59.8) | 66.9 (61.5 – 76.9) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: Índice de exposición al calor de 49.0 (0-100; menor es mejor).
 - Condesa: Índice de exposición al calor de 33.3 (0-100; menor es mejor).
-- Para la región de estudio en su conjunto, el valor es 49.0; en Condesa, 33.3. La puntuación de Condesa queda 8.5 puntos por encima del promedio de la región de estudio (+0.2 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 49.0; en Condesa, 33.3. En la escala de 0 a 100 del índice, el indicador puntúa 52.9 en la región de estudio y 66.7 en Condesa.
 
 ## Mapa
 

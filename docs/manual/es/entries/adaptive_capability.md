@@ -93,17 +93,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 22.2 | 15.0 |
-| Puntuación de la región (`uli`) | +0.6 | −4.0 |
+| Puntuación de la región (`uli`) | 22.6 | 15.0 |
 | Áreas con valor | 14,148 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 23.1 (23.1 – 23.2) | 13.0 (11.3 – 23.1) |
 | Rango | 0.0 – 30.3 | 0.0 – 23.9 |
-| Puntuación: mediana (P25–P75) (`uli`) | +0.9 (+0.9 – +0.9) | −5.2 (−6.2 – +0.9) |
+| Puntuación: mediana (P25–P75) (`uli`) | 23.1 (23.1 – 23.2) | 13.0 (11.3 – 23.1) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: Índice de capacidad de adaptación de 22.2 (0-100; mayor es mejor).
 - Condesa: Índice de capacidad de adaptación de 15.0 (0-100; mayor es mejor).
-- Para la región de estudio en su conjunto, el valor es 22.2; en Condesa, 15.0. La puntuación de Condesa queda 4.0 puntos por debajo del promedio de la región de estudio (+0.6 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 22.2; en Condesa, 15.0. En la escala de 0 a 100 del índice, el indicador puntúa 22.6 en la región de estudio y 15.0 en Condesa.
 
 ## Mapa
 

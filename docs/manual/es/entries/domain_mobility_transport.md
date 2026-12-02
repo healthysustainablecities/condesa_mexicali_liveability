@@ -36,18 +36,18 @@ La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de la
 
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
-| Puntuación de la región (`uli`) | +2.4 | −15.4 |
-| Puntuación de la región (`uli_plain`) | +2.0 | −14.4 |
+| Puntuación de la región (`uli`) | 42.6 | 15.1 |
+| Puntuación de la región (`uli_plain`) | 44.2 | 17.2 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 12,862 de 14,988 lotes |
-| Mediana (P25–P75), ponderada | +2.4 (−3.1 – +6.4) | −15.5 (−17.1 – −12.9) |
-| Rango | −26.4 – +26.7 | −21.3 – −6.6 |
+| Mediana (P25–P75), ponderada | 41.9 (33.4 – 48.7) | 14.1 (12.3 – 19.0) |
+| Rango | 2.4 – 91.0 | 3.6 – 29.6 |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
-- La región de estudio puntúa +2.4; Condesa queda 15.4 puntos por debajo del promedio de la región de estudio.
+- En la escala de 0 a 100, la región de estudio puntúa 42.6 y Condesa 15.1.
 
 ## Mapa
 
 ![Movilidad y transporte](../../figures/es/domain_mobility_transport.png)
 
-*Mapa. Movilidad y transporte: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.*
+*Mapa. Movilidad y transporte: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.*

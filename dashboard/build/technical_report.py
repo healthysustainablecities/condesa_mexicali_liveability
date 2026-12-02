@@ -363,8 +363,15 @@ def indicator_rows(structure, lang):
         if n.get('min') is not None:
             span = abs(float(n['max']) - float(n['min']))
             digits = 0 if span >= 100 else (1 if span >= 10 else 3)
+            n = dict(n)
+            # an indicator the index does not score (thermal comfort, under
+            # attenuated walkability) has goalposts but no reference resolved;
+            # with fixed goalposts it is their midpoint
+            if n.get('reference') is None and structure.get('scale') == '0-100':
+                n['reference'] = (float(n['min']) + float(n['max'])) / 2
             goal = ' · '.join(
-                number(n[k], digits, lang) for k in ('min', 'reference', 'max')
+                '–' if n.get(k) is None else number(n[k], digits, lang)
+                for k in ('min', 'reference', 'max')
             )
         else:
             goal = '–'

@@ -33,18 +33,18 @@ La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de la
 
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
-| Puntuación de la región (`uli`) | +1.9 | −14.8 |
-| Puntuación de la región (`uli_plain`) | +1.9 | −14.8 |
+| Puntuación de la región (`uli`) | 56.7 | 29.1 |
+| Puntuación de la región (`uli_plain`) | 56.7 | 29.1 |
 | Áreas con valor | 14,213 de 14,252 manzanas | 12,589 de 14,988 lotes |
-| Mediana (P25–P75), ponderada | +1.7 (−3.3 – +6.8) | −7.6 (−31.3 – −3.4) |
-| Rango | −36.9 – +21.0 | −35.3 – +18.1 |
+| Mediana (P25–P75), ponderada | 56.0 (44.8 – 67.3) | 34.8 (8.4 – 43.7) |
+| Rango | 2.1 – 96.6 | 2.9 – 91.2 |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
-- La región de estudio puntúa +1.9; Condesa queda 14.8 puntos por debajo del promedio de la región de estudio.
+- En la escala de 0 a 100, la región de estudio puntúa 56.7 y Condesa 29.1.
 
 ## Mapa
 
 ![Desarrollo económico](../../figures/es/domain_economic_development.png)
 
-*Mapa. Desarrollo económico: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.*
+*Mapa. Desarrollo económico: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.*

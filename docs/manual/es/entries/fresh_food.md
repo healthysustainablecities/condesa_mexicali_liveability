@@ -137,12 +137,12 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 334 m | 539 m |
-| Puntuación de la región (`uli`) | +5.3 | −10.2 |
+| Puntuación de la región (`uli`) | 49.3 | 23.6 |
 | Áreas con valor | 14,120 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 303 m (208 m – 431 m) | 501 m (313 m – 729 m) |
 | Rango | 16 m – 2,754 m | 10 m – 1,660 m |
 | Nada a la distancia buscada | 0.1% | 0.0% |
-| Puntuación: mediana (P25–P75) (`uli`) | +5.1 (−15.0 – +21.8) | −22.2 (−24.4 – +3.3) |
+| Puntuación: mediana (P25–P75) (`uli`) | 49.0 (15.7 – 76.5) | 3.8 (0.1 – 45.9) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
@@ -150,7 +150,7 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 
 - Región de estudio: 51.0% de la población vive a menos de 300 m de un comercio de alimentos frescos; en promedio, el más cercano está a 334 m.
 - Condesa: 23.4% de la población vive a menos de 300 m de un comercio de alimentos frescos; en promedio, el más cercano está a 539 m.
-- Para la región de estudio en su conjunto, el valor es 334 m; en Condesa, 539 m. La puntuación de Condesa queda 10.2 puntos por debajo del promedio de la región de estudio (+5.3 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 334 m; en Condesa, 539 m. En la escala de 0 a 100 del índice, el indicador puntúa 49.3 en la región de estudio y 23.6 en Condesa.
 
 ## Mapa
 

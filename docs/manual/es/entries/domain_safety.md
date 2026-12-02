@@ -32,18 +32,18 @@ La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de la
 
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
-| Puntuación de la región (`uli`) | +2.2 | −20.7 |
-| Puntuación de la región (`uli_plain`) | +2.2 | −20.7 |
+| Puntuación de la región (`uli`) | 63.9 | 28.5 |
+| Puntuación de la región (`uli_plain`) | 63.9 | 28.5 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 12,862 de 14,988 lotes |
-| Mediana (P25–P75), ponderada | +3.3 (−4.1 – +8.2) | −21.4 (−21.8 – −21.2) |
-| Rango | −24.1 – +16.1 | −23.7 – −10.7 |
+| Mediana (P25–P75), ponderada | 65.3 (51.6 – 76.0) | 27.7 (25.5 – 29.5) |
+| Rango | 12.8 – 98.3 | 13.5 – 51.0 |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
-- La región de estudio puntúa +2.2; Condesa queda 20.7 puntos por debajo del promedio de la región de estudio.
+- En la escala de 0 a 100, la región de estudio puntúa 63.9 y Condesa 28.5.
 
 ## Mapa
 
 ![Seguridad y protección](../../figures/es/domain_safety.png)
 
-*Mapa. Seguridad y protección: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.*
+*Mapa. Seguridad y protección: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.*

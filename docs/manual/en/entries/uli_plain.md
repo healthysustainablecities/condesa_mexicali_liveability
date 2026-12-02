@@ -2,9 +2,9 @@
 
 [← Back to contents](../README.md)
 
-> Average of the Mexicali Urban Liveability Index's domain scores, each summarising its normalised sub-indicators, less a penalty for variation across domains that rewards balanced performance. Expressed as points above or below the study region average (0).
+> Average of the Mexicali Urban Liveability Index's domain scores, each summarising its sub-indicators scored from 0 (a floor) to 100 (a target), less a penalty for variation across domains that rewards balanced performance. On a scale of 0 to 100.
 
-The Urban Liveability Index draws on the Adjusted Mazziotta-Pareto Index (AMPI): each sub-indicator is re-scaled so that 0 is the study region average (its mean over all sample points), and scores are points above or below it. Each domain is the weighted mean of its sub-indicators less a penalty for imbalance between them, and the index is likewise the mean of the domains less a penalty for imbalance between domains. A sub-indicator bearing on several domains counts an equal share of its weight in each (a third in each of three), so that in all it weighs no more than one in a single domain. Scored at sample points along the pedestrian network, and averaged to grid cells and, weighted by population, to larger areas.
+The Urban Liveability Index draws on the Adjusted Mazziotta-Pareto Index (AMPI): each sub-indicator is scored between fixed goalposts, from 0 at a floor (for example, no school within reach) to 100 at a target (one at the door), so that scores share one scale and do not depend on the study region average. Each domain is the weighted mean of its sub-indicators less a penalty for imbalance between them, and the index is likewise the mean of the domains less a penalty for imbalance between domains. A sub-indicator bearing on several domains counts an equal share of its weight in each (a third in each of three), so that in all it weighs no more than one in a single domain. Scored at sample points along the pedestrian network, and averaged to grid cells and, weighted by population, to larger areas. The goalposts are provisional (December 2026); walkability and the heat vulnerability sub-indices remain relative to the city by construction.
 
 A variant of the index in which walkability is not attenuated by thermal comfort (`sp_walk_idx_300`) and daytime thermal comfort (`sp_utci_day_mean`) is scored as an ambient environment indicator instead, so that thermal comfort counts exactly once. It is scored against its own goalposts.
 
@@ -12,13 +12,13 @@ A variant of the index in which walkability is not attenuated by thermal comfort
 
 | Domains | n | Region score: Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|---|
-| [Ambient environment](domain_ambient_environment.md) | 9 | −1.8 | +1.0 |
-| [Built environment](domain_built_environment.md) | 8 | +1.5 | −16.5 |
-| [Economic development](domain_economic_development.md) | 6 | +1.9 | −14.8 |
+| [Ambient environment](domain_ambient_environment.md) | 9 | 29.8 | 34.7 |
+| [Built environment](domain_built_environment.md) | 8 | 41.1 | 12.9 |
+| [Economic development](domain_economic_development.md) | 6 | 56.7 | 29.1 |
 | [Housing](domain_housing.md) | – | – | – |
-| [Mobility and transport](domain_mobility_transport.md) | 10 | +2.0 | −14.4 |
-| [Safety and protection](domain_safety.md) | 5 | +2.2 | −20.7 |
-| [Social infrastructure](domain_social_infrastructure.md) | 13 | +2.3 | −11.6 |
+| [Mobility and transport](domain_mobility_transport.md) | 10 | 44.2 | 17.2 |
+| [Safety and protection](domain_safety.md) | 5 | 63.9 | 28.5 |
+| [Social infrastructure](domain_social_infrastructure.md) | 13 | 27.7 | 4.6 |
 | [Sociodemographic characteristics](domain_sociodemographics.md) | – | – | – |
 
 ## Method: theory
@@ -62,22 +62,22 @@ A tool that recalculates manzanas or lots with weights the user chooses scores e
 
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
-| Region score (`uli_plain`) | +1.0 | −13.5 |
-| Region score (`uli_plain_mean`) | +1.3 | −12.6 |
-| Region score (`uli_plain_penalty`) | 0.36 | 0.86 |
+| Region score (`uli_plain`) | 42.0 | 20.2 |
+| Region score (`uli_plain_mean`) | 43.9 | 21.4 |
+| Region score (`uli_plain_penalty`) | 1.92 | 1.19 |
 | Areas with a value | 14,145 of 14,252 manzanas | 12,186 of 14,988 lots |
-| Median (P25–P75), weighted | +0.8 (−3.1 – +4.1) | −12.3 (−17.5 – −10.7) |
-| Range | −20.1 – +14.3 | −20.5 – −3.3 |
+| Median (P25–P75), weighted | 41.4 (35.0 – 47.0) | 21.2 (15.2 – 23.8) |
+| Range | 11.6 – 68.4 | 8.2 – 36.0 |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
-- The study region (Mexicali with Condesa) scores +1.0, and Condesa −13.5: 13.5 points below the study region average. The penalty measures imbalance between domains (`_penalty`, not centred).
+- On the 0–100 scale, the study region (Mexicali with Condesa) scores 42.0 and Condesa 20.2. Each indicator is scored between fixed, provisional goalposts, from 0 at a floor to 100 at a target (R11). The penalty measures imbalance between domains (`_penalty`), in points of the same scale.
 
 ## Map
 
 ![Mexicali Urban Liveability Index: Walkability (300 m), without thermal comfort attenuation](../../figures/en/uli_plain.png)
 
-*Map. Mexicali Urban Liveability Index: Walkability (300 m), without thermal comfort attenuation: score by manzana across the study region and by lot in Condesa (inset), in points from the study region average (0); blue is better.*
+*Map. Mexicali Urban Liveability Index: Walkability (300 m), without thermal comfort attenuation: score by manzana across the study region and by lot in Condesa (inset), from 0 (a floor) to 100 (a target), against fixed, provisional goalposts; higher is better.*
 
 ## Caveats and open questions
 

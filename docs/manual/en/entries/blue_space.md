@@ -109,12 +109,12 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 797 m | 590 m |
-| Region score (`uli`) | −3.9 | +7.8 |
+| Region score (`uli`) | 35.8 | 55.3 |
 | Areas with a value | 12,412 of 14,252 manzanas | 12,866 of 14,988 lots |
 | Median (P25–P75), weighted | 771 m (454 m – 1,111 m) | 472 m (338 m – 665 m) |
 | Range | 0 m – 1,937 m | 8 m – 1,848 m |
 | Nothing within the distance searched | 13.5% | 3.0% |
-| Score: median (P25–P75) (`uli`) | +3.5 (−25.4 – +12.5) | +19.6 (+4.6 – +19.6) |
+| Score: median (P25–P75) (`uli`) | 48.1 (0.0 – 63.2) | 75.0 (50.0 – 75.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
@@ -122,7 +122,7 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 
 - Study region: 23.7% of the population live within 500 m of a water body; on average the nearest is 797 m away.
 - Condesa: 53.0% of the population live within 500 m of a water body; on average the nearest is 590 m away.
-- For the study region as a whole the value is 797 m; in Condesa, 590 m. Condesa's score lies 7.8 points above the study region average (−3.9 for the study region).
+- For the study region as a whole the value is 797 m; in Condesa, 590 m. On the index's 0–100 scale, the indicator scores 35.8 for the study region and 55.3 for Condesa.
 
 ## Map
 

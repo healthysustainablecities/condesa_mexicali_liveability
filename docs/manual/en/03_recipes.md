@@ -222,13 +222,15 @@ low_goalpost, high_goalpost = goalposts[indicator]
 value = min(max(value, low_goalpost), high_goalpost)
 
 # Where higher is better, the score runs from 70 at the low goalpost to 130 at the high one.
-score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+if polarity == 'positive':
+    score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
 
 # Where lower is better (the length of major road within 300 m, say), the scale is reversed: 130 at the low goalpost, 70 at the high one.
-score = 130 - 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+else:
+    score = 130 - 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
 ```
 
-Every indicator therefore scores exactly 70 to 130, with the midpoint of its goalposts (its *reference*) at 100. This is the scale Mazziotta and Pareto calculate on, because the aggregation that follows divides by the mean, which must stay well away from 0. The scores are reported on 0–100 (R12), where 0 is the floor and 100 the target.
+Every indicator's score therefore lies between 70 and 130: 70 at the worse goalpost, 130 at the better one, and 100 at their midpoint (the indicator's *reference*). This is the scale Mazziotta and Pareto calculate on, because the aggregation that follows divides by the mean, which must stay well away from 0. The scores are reported on 0–100 (R12), where 0 is the floor and 100 the target.
 
 **The goalposts** ([`MX_Mexicali_2025_ULI.yml:1019`](../data/MX_Mexicali_2025_ULI.yml#L1019); [Appendix C](C_goalposts.md)) are provisional, pending the team's confirmation:
 
@@ -242,7 +244,7 @@ Every indicator therefore scores exactly 70 to 130, with the midpoint of its goa
 | Block perimeter (lower is better) | 400 m → 2 km | judgement: a 100 m block → a superblock |
 | Walkability in heat (a rank, R9) | 0 → 1 | the rank's own scale |
 
-Two indicators are still relative to Mexicali by construction: the GUHVI sub-indices, which are scaled between the city's lowest and highest values, and walkability, a rank within the city. The variant `uli_plain` (R12) adds two goalposts: walkability, a sum of three standard scores, from −6 to 6 (two standard deviations either side on each), and daytime thermal comfort from 30 to 50 °C (lower is better), the bounds walkability's heat attenuation uses.
+Two kinds of indicator are still relative to Mexicali by construction: the three GUHVI sub-indices, which are scaled between the city's lowest and highest values, and walkability, which is a rank within the city. The variant `uli_plain` (R12) scores two indicators differently from the published index, each against goalposts of its own. Walkability without heat attenuation is a sum of three standard scores, and its goalposts are −6 and 6, two standard deviations either side of the mean on each of the three. Daytime thermal comfort, which only this variant scores, has goalposts of 30 and 50 °C (lower is better), the bounds that walkability's heat attenuation uses.
 
 **The parameters file** records each indicator's goalposts as `min` and `max` and its reference (`reference`, their midpoint), with the lowest and highest values observed at the sample points (`inf`, `sup`) for comparison. The index's settings are `scale: '0-100'`, which implies `reference: midpoint` and `clip: true` (holding values within the goalposts).
 
@@ -263,7 +265,7 @@ An indicator that does not vary is dropped with a warning. Whether higher or low
 |---|---|---|---|
 | Structure | 7 indicators, one flat set | any | indicators → 6 domains → index, the same formula at each level |
 | Formula | mean − variance ÷ mean, of standard scores | mean − spread × coefficient of variation, both weighted | the same as Mazziotta & Pareto |
-| **Weight** | none (all equal) | a weight per component | **1 for every indicator and every domain**: equal weights reproduce the 2019 formula exactly |
+| **Weight** | none (all equal) | a weight per component | **1 for every indicator and every domain**: with equal weights the aggregation reduces exactly to the 2019 formula (the normalisation differs, R11) |
 | **Share** | – | – | ours, not in either source: an indicator the variable sheet places in several domains counts ½ in each of two, ⅓ in each of three |
 | **Effective weight** | – | – | a consequence, not a setting: the share of the index's mean level each indicator ends up with |
 
@@ -308,11 +310,11 @@ domain_score = {
 # The index combines the six scored domains the same way, each with a domain weight of 1.
 index_score = mazziotta_pareto(domain_score, {domain: 1 for domain in scored_domains})
 
-# Every score (indicator, domain and index) is reported on 0–100, where 70 becomes 0 and 130 becomes 100.
+# Every score, whether an indicator's, a domain's or the index's, is reported on 0–100: 70 becomes 0, and 130 becomes 100.
 reported_score = (index_score - 70) / 0.6
 
-# The penalty is rescaled the same way, so that the reported score is still the reported mean less the reported penalty.
-reported_penalty = penalty / 0.6
+# A penalty is the difference between a mean score and a score, so it is divided by 0.6 but not shifted by 70. The reported score is then still the reported mean less the reported penalty.
+reported_penalty = index_penalty / 0.6
 ```
 
 The weight × share of an indicator is 1 in a single domain, and ½ in each of two, so that in all a shared indicator counts no more than an indicator in a single domain. A point is scored only where all of a domain's indicators and all domains have a value (`min_valid`: all).
@@ -343,7 +345,7 @@ effective_weight[i] = sum(
 
 For Mexicali these range from 1.7% to 6.2%. Effective weights describe the mean level only: the penalty depends on the values.
 
-**Custom weights on the dashboard.** The settings panel multiplies these weights, from 0 (set aside) to 3, for any domain and any indicator. An indicator's multiplier scales each of its shares alike. In the browser the index is then recalculated by the same formula, but from each area's average indicator scores (the *index of averages*), whereas published scores are the *average of the indices* of an area's sample points ([R13](#r13)). Even at equal weights the two differ a little. In the September results, the median difference is +0.4 points for manzanas and 0.0 for Condesa lots, rising to +1.0 for AGEBs. The dashboard therefore labels a weighted score as exploratory. [R15](#r15) turns this into a recalculation that is exact by construction.
+**Custom weights on the dashboard.** The settings panel multiplies these weights for any domain and any indicator, in nine steps from 0 (set aside) to 4: 0, ⅓, ½, ⅔, 1, 1½, 2, 3 and 4. An indicator's multiplier scales each of its shares alike. In the browser the index is then recalculated by the same formula, but from each area's average indicator scores (the *index of averages*), whereas published scores are the *average of the indices* of an area's sample points ([R13](#r13)). Even at equal weights the two differ a little, because averaging over an area evens out some of the imbalance the penalty would otherwise see. In the December results, on the 0–100 scale, the index of averages is higher by a median of 0.8 points for manzanas and 0.0 for Condesa lots, rising to 2.1 for AGEBs. The dashboard therefore labels a weighted score as exploratory. [R15](#r15) turns this into a recalculation that is exact by construction.
 
 **Practice.** [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`, [`process/subprocesses/_composite_index.py:891`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L891) `share_of()`, [`process/subprocesses/_composite_index.py:1165`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1165) `effective_weights()`; in the dashboard, `ampi()` in `dashboard/js/uli.js`.
 
@@ -428,9 +430,10 @@ For recalculating small areas with user weights, as an interactive planning tool
 **Theory.** The published index scores sample points and averages them to areas (R11–R13). A planning tool instead needs to rescore a manzana or lot quickly, from that area's averages, with the user's own domain weights. Because the goalposts are fixed, it can: the steps are those of R11 and R12, with two differences, marked below. Here `value` is an area's average value of an indicator.
 
 ```python
-# Step 1 (R11). Hold the area's average value within the goalposts, and score it from 70 to 130 (reversed where lower is better).
+# Step 1 (R11). Hold the area's average value within the goalposts, and score it from 70 to 130, reversing the scale where lower is better.
 value = min(max(value, low_goalpost), high_goalpost)
-score = 70 + 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+position = 60 * (value - low_goalpost) / (high_goalpost - low_goalpost)
+score = 70 + position if polarity == 'positive' else 130 - position
 
 # Step 2 (R12). Combine each domain's indicator scores, each counting by its weight times its share.
 domain_score = mazziotta_pareto(indicator_scores_in_domain, weight_times_share)
@@ -438,7 +441,7 @@ domain_score = mazziotta_pareto(indicator_scores_in_domain, weight_times_share)
 # Step 3 (R12, with the first difference). Combine the domain scores with the user's domain weights, 1 unless the user changes them.
 index_score = mazziotta_pareto(domain_score, user_domain_weight)
 
-# Step 4 (R12). Report every score on 0–100, where 70 becomes 0 and 130 becomes 100.
+# Step 4 (R12). Report every score, whether an indicator's, a domain's or the index's, on 0–100: 70 becomes 0, and 130 becomes 100.
 reported_score = (score - 70) / 0.6
 ```
 
@@ -549,6 +552,6 @@ def uli_100(area_average, goalposts, parameters, domain_weights=None):
 - each domain's score (`<domain>_100`) and the index (`uli_100`);
 - the index with each domain doubled (`_x2`) and removed (`_off`).
 
-An implementation should reproduce them to rounding. The two region rows score each region's own averages, to check the formula. Recalculated this way from the September results, Mexicali and Condesa, as the population-weighted means of their small areas, score 41.6 and 19.7. The published scores, averaged from sample points (R13), may differ a little.
+An implementation should reproduce them to rounding. The two region rows score each region's own averages, to check the formula. Recalculated this way from the September results, Mexicali and Condesa, as the population-weighted means of their small areas, score 41.6 and 19.7. The published scores, averaged from sample points (R13), are 41.4 for Mexicali and 19.7 for Condesa, so the two methods agree to within 0.2 points.
 
 **Practice.** In the dashboard, `ampi()` in `dashboard/js/uli.js`. The prototype [`build/manual/scale_0_100.py`](../../../build/manual/scale_0_100.py) recovers each area's averages from its published September scores (exact on the 100 m grid), and re-scores them as above; it reproduces the dashboard's `ampi()` to six decimals. GHSCI scores the published index at sample points in the same way, since the configuration sets `scale: '0-100'` and gives every indicator `goalposts` (R11): [`process/subprocesses/_composite_index.py:1735`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1735) `resolve_parameters()`, [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`. Scored by GHSCI, the eight test areas match the test vectors to within 0.00003 (`build/_work/scale_0_100/check_ghsci_scale.py`).

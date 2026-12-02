@@ -473,6 +473,10 @@
       "es": "Puntos por encima o por debajo de la referencia (0): el promedio de cada indicador en los puntos de muestra de la región de estudio. El valor de una celda de la cuadrícula es el promedio de sus puntos; el de un área mayor o una región, el promedio ponderado por población",
       "en": "Points above or below the reference (0): each indicator’s average over the study region’s sample points. A grid cell’s value is the average of its points; a larger area’s or a region’s, the population-weighted average"
     },
+    "profileScale100": {
+      "es": "Puntuaciones de 0 a 100: cada indicador se puntúa entre metas fijas, 0 en un piso y 100 en una meta (provisionales), no respecto del promedio de la región. El valor de una celda de la cuadrícula es el promedio de sus puntos; el de un área mayor o una región, el promedio ponderado por población",
+      "en": "Scores from 0 to 100: each indicator is scored between fixed goalposts, 0 at a floor and 100 at a target (provisional), not against the region’s average. A grid cell’s value is the average of its points; a larger area’s or a region’s, the population-weighted average"
+    },
     "profileSelf": {
       "es": "La región es su propia referencia, así que su perfil queda cerca de 0. Seleccione un área en el mapa o compare con otra región para ver las diferencias.",
       "en": "The region is its own reference, so its profile sits close to 0. Select an area on the map, or compare another region, to see the differences."
@@ -541,6 +545,10 @@
       "es": "Nivel medio",
       "en": "Mean level"
     },
+    "hoverClickHint": {
+      "es": "Haga clic para ver más",
+      "en": "Click for details"
+    },
     "profilePenalty": {
       "es": "penalización por desequilibrio",
       "en": "imbalance penalty"
@@ -608,6 +616,10 @@
     "describeGoalposts": {
       "es": "Se reescala con las metas {min} y {max}; la referencia, el promedio de la región de estudio ({ref}), puntúa {centre}.",
       "en": "Re-scaled against goalposts of {min} and {max}; the reference, the study region average ({ref}), scores {centre}."
+    },
+    "describeGoalposts100": {
+      "es": "Se puntúa entre metas fijas: {min} puntúa 0 y {max} puntúa 100 (los valores fuera de ese rango se acotan a él).",
+      "en": "Scored between fixed goalposts: {min} scores 0 and {max} scores 100 (values beyond them are held at them)."
     },
     "describeWalkVariant": {
       "es": "Por defecto se atenúa por el confort térmico diurno; puede elegirse sin atenuación, y entonces el confort térmico cuenta en el entorno medioambiental.",
@@ -765,6 +777,10 @@
       "es": "Cada región frente a la referencia, en la misma escala. Haga clic en el índice, un dominio o un indicador para comparar cómo se distribuyen los resultados de las regiones.",
       "en": "Each region against the reference, on one scale. Click the index, a domain or an indicator to compare how the regions’ results are distributed."
     },
+    "uliRegionsIntro100": {
+      "es": "Cada región en la misma escala de 0 a 100. Haga clic en el índice, un dominio o un indicador para comparar cómo se distribuyen los resultados de las regiones.",
+      "en": "Each region on the same 0 to 100 scale. Click the index, a domain or an indicator to compare how the regions’ results are distributed."
+    },
     "uliDistributionMean": {
       "es": "media",
       "en": "mean"
@@ -780,6 +796,10 @@
     "uliDistributionPoints": {
       "es": "En puntos respecto a la referencia (0, la línea punteada).",
       "en": "In points from the reference (0, the dashed line)."
+    },
+    "uliDistribution100": {
+      "es": "En la escala de 0 a 100.",
+      "en": "On the 0 to 100 scale."
     },
     "uliDistributionPublished": {
       "es": "Con pesos personalizados se muestran las puntuaciones publicadas, con pesos iguales.",
@@ -804,6 +824,10 @@
     "uliWeightExcluded": {
       "es": "excluido",
       "en": "excluded"
+    },
+    "uliWeightDefault": {
+      "es": "peso publicado",
+      "en": "published weight"
     },
     "bandChartTitle": {
       "es": "Población con acceso, por distancia",
@@ -868,6 +892,10 @@
     "reportPublished": {
       "es": "Índice publicado, con pesos iguales",
       "en": "Published index, with equal weights"
+    },
+    "reportScore100": {
+      "es": "Puntuación (0 a 100)",
+      "en": "Score (0 to 100)"
     },
     "reportNoIndex": {
       "es": "Seleccione el índice de entornos vivibles para generar el informe.",

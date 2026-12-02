@@ -107,12 +107,12 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 564 m | 1,025 m |
-| Puntuación de la región (`uli`) | +4.1 | −9.5 |
+| Puntuación de la región (`uli`) | 22.9 | 0.3 |
 | Áreas con valor | 12,813 de 14,252 manzanas | 2,684 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 531 m (335 m – 820 m) | 1,039 m (736 m – 1,374 m) |
 | Rango | 31 m – 2,529 m | 240 m – 1,639 m |
 | Nada a la distancia buscada | 5.8% | 79.8% |
-| Puntuación: mediana (P25–P75) (`uli`) | −8.0 (−9.7 – +12.5) | −9.7 (−9.7 – −9.7) |
+| Puntuación: mediana (P25–P75) (`uli`) | 2.9 (0.0 – 36.7) | 0.0 (0.0 – 0.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
@@ -120,7 +120,7 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 
 - Región de estudio: 22.0% de la población vive a menos de 300 m de un servicio de cuidado; en promedio, el más cercano está a 564 m.
 - Condesa: 0.1% de la población vive a menos de 300 m de un servicio de cuidado; en promedio, el más cercano está a 1,025 m.
-- Para la región de estudio en su conjunto, el valor es 564 m; en Condesa, 1,025 m. La puntuación de Condesa queda 9.5 puntos por debajo del promedio de la región de estudio (+4.1 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 564 m; en Condesa, 1,025 m. En la escala de 0 a 100 del índice, el indicador puntúa 22.9 en la región de estudio y 0.3 en Condesa.
 
 ## Mapa
 

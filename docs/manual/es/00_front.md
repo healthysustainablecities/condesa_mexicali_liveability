@@ -9,7 +9,7 @@
 | Financiamiento | Tecnológico de Monterrey, 2026 |
 | Software | Global Healthy and Sustainable City Indicators (GHSCI) 4.15.2 (entorno 4.15.0), rama `mexicali` ([`01a8c2a`](https://github.com/healthysustainablecities/global-indicators/tree/01a8c2a518736200121bc23b5db7554f727d6c23)) |
 | Ejecución del análisis | 2026-09-26; metas del índice resueltas el 2026-12-01 a partir de 154,239 puntos de muestra |
-| Manual generado | 2026-12-01, a partir del repositorio del ULI en `e000327` |
+| Manual generado | 2026-12-02, a partir del repositorio del ULI en `6b8ef4e` |
 | Estado | Borrador para revisión del equipo del proyecto. El texto en español es un borrador para revisión de Eugen Resendiz y Juan Ernesto Díaz Noguez; donde el registro de indicadores da la justificación solo en inglés, esta edición marca su traducción como preliminar. |
 | Licencia | Este manual (texto, mapas y tablas): [CC BY 4.0](../LICENSE.md). El código que lo genera y el resto del repositorio: MIT. Los conjuntos de datos de insumo conservan sus propias licencias ([Anexo D](D_datasets.md)), y los mapas y valores derivados de ellos siguen sujetos a esos términos cuando imponen condiciones (por ejemplo, el UTCI se modeló con el terreno FABDEM, CC BY-NC-SA 4.0). |
 
@@ -32,6 +32,6 @@ Este manual es el **recetario** de ese trabajo. Está escrito para un equipo que
 
 Las recetas (R1–R15, [sección 3](03_recipes.md)) describen una sola vez cada método compartido; las entradas las citan. Las referencias al código enlazan a la línea exacta en GitHub en la versión indicada arriba. Las referencias a la configuración apuntan a la copia de la configuración de la región publicada con este manual ([`data/MX_Mexicali_2025_ULI.yml`](../data/MX_Mexicali_2025_ULI.yml)), cuyos comentarios registran por qué se tomó cada decisión.
 
-Las puntuaciones son puntos por encima o por debajo del promedio de la región de estudio (0). Cada indicador se reescala de modo que la media de la región de estudio, sobre todos los puntos de muestra, vale 0, y su rango observado abarca 30 puntos a cada lado ([R11](03_recipes.md#r11)). Las puntuaciones de dominio y del índice combinan esas puntuaciones, menos una penalización por desequilibrio ([R12](03_recipes.md#r12)).
+Las puntuaciones van de 0 a 100: cada indicador se puntúa entre dos metas fijas, 0 en un piso (por ejemplo, ninguna escuela al alcance) y 100 en una meta (una a la puerta), de modo que Mexicali, Condesa y cada área comparten una escala ([R11](03_recipes.md#r11)). Las metas son provisionales hasta que el equipo las confirme. Las puntuaciones de dominio y del índice combinan esas puntuaciones, menos una penalización por desequilibrio ([R12](03_recipes.md#r12)). Hasta el 1 de diciembre de 2026 las puntuaciones eran puntos por encima o por debajo del promedio de la región de estudio; R11 compara ambas.
 
 Nada en este manual se estima a mano. Los nombres, descripciones y lecturas provienen de la configuración de la región. Las metas y los pesos provienen de los parámetros que escribió el análisis. Las clases y unidades provienen de la exportación del tablero, los valores del GeoPackage de resultados a precisión completa, y la justificación del registro de indicadores del proyecto. Donde ninguno de estos registra algo, el manual dice *Pendiente*.

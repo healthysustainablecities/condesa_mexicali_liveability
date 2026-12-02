@@ -122,12 +122,12 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 469 m | 849 m |
-| Puntuación de la región (`uli`) | +3.7 | −9.9 |
+| Puntuación de la región (`uli`) | 36.0 | 13.6 |
 | Áreas con valor | 13,268 de 14,252 manzanas | 9,054 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 357 m (205 m – 637 m) | 811 m (469 m – 1,309 m) |
 | Rango | 5 m – 2,271 m | 11 m – 2,609 m |
 | Nada a la distancia buscada | 5.0% | 31.7% |
-| Puntuación: mediana (P25–P75) (`uli`) | −1.0 (−17.9 – +27.4) | −18.1 (−18.1 – −18.0) |
+| Puntuación: mediana (P25–P75) (`uli`) | 28.2 (0.3 – 75.3) | 0.0 (0.0 – 0.2) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
@@ -135,7 +135,7 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 
 - Región de estudio: 36.9% de la población vive a menos de 300 m de un parque o espacio público abierto; en promedio, el más cercano está a 469 m.
 - Condesa: 14.8% de la población vive a menos de 300 m de un parque o espacio público abierto; en promedio, el más cercano está a 849 m.
-- Para la región de estudio en su conjunto, el valor es 469 m; en Condesa, 849 m. La puntuación de Condesa queda 9.9 puntos por debajo del promedio de la región de estudio (+3.7 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 469 m; en Condesa, 849 m. En la escala de 0 a 100 del índice, el indicador puntúa 36.0 en la región de estudio y 13.6 en Condesa.
 
 ## Mapa
 

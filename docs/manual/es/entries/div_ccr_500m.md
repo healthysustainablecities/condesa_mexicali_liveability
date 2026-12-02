@@ -99,10 +99,6 @@
 
 - INEGI (2026) Directorio Estadístico Nacional de Unidades Económicas (DENUE), May 2026.
 
-**Fuente registrada por GHSCI (diccionario de datos)** (`avg_diversity_walk_community_culture_recreation_500m`):
-
-- OpenStreetMap: Geofabrik GmbH, 20260815, ODbL, https://download.geofabrik.de/north-america/mexico-latest.osm.pbf, OpenStreetMap Contributors.  Geofabrik GmbH (2026). https://download.geofabrik.de/north-america/mexico-latest.osm.pbf
-
 **Filtro de destinos:**
 
 - `denue_community` (Community and social facilities (DENUE)): `MX/INEGI/DENUE_2026/denue_inegi_02_.shp` — Filtro de destinos: `"codigo_act IN ('813210','813230','931610')"`
@@ -166,17 +162,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 0.22 | 0.00 |
-| Puntuación de la región (`uli`) | +3.4 | −9.9 |
+| Puntuación de la región (`uli`) | 21.9 | 0.0 |
 | Áreas con valor | 14,216 de 14,252 manzanas | 13,265 de 14,988 lotes |
 | Mediana (P25–P75), ponderada | 0.05 (0.00 – 0.39) | 0.00 (0.00 – 0.00) |
 | Rango | 0.00 – 0.83 | 0.00 – 0.00 |
-| Puntuación: mediana (P25–P75) (`uli`) | −6.6 (−9.9 – +13.8) | −9.9 (−9.9 – −9.9) |
+| Puntuación: mediana (P25–P75) (`uli`) | 5.5 (0.0 – 39.0) | 0.0 (0.0 – 0.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: Diversidad media de espacios comunitarios, culturales y recreativos a 500 m a pie: 0.22 (0 = un tipo o ninguno, 1 = todos los tipos por igual).
 - Condesa: Diversidad media de espacios comunitarios, culturales y recreativos a 500 m a pie: 0.00 (0 = un tipo o ninguno, 1 = todos los tipos por igual).
-- Para la región de estudio en su conjunto, el valor es 0.22; en Condesa, 0.00. La puntuación de Condesa queda 9.9 puntos por debajo del promedio de la región de estudio (+3.4 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 0.22; en Condesa, 0.00. En la escala de 0 a 100 del índice, el indicador puntúa 21.9 en la región de estudio y 0.0 en Condesa.
 
 ## Mapa
 

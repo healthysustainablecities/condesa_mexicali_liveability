@@ -129,17 +129,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 45.1 °C | 45.5 °C |
-| Region score (`uli_plain`) | +3.8 | −5.6 |
+| Region score (`uli_plain`) | 27.1 | 22.4 |
 | Areas with a value | 14,200 of 14,252 manzanas | 7,766 of 14,988 lots |
 | Median (P25–P75), weighted | 44.3 °C (43.9 °C – 44.8 °C) | 45.9 °C (45.6 °C – 46.0 °C) |
 | Range | 40.4 °C – 46.7 °C | 40.4 °C – 46.4 °C |
-| Score: median (P25–P75) (`uli_plain`) | +3.3 (−0.4 – +6.2) | −5.9 (−8.3 – −3.4) |
+| Score: median (P25–P75) (`uli_plain`) | 26.9 (25.1 – 28.4) | 22.3 (21.1 – 23.6) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: Mean daytime UTCI of 45.1 °C on pedestrian surfaces on the hottest day of 2023.
 - Condesa: Mean daytime UTCI of 45.5 °C on pedestrian surfaces on the hottest day of 2023.
-- For the study region as a whole the value is 45.1 °C; in Condesa, 45.5 °C. Condesa's score lies 5.6 points below the study region average (+3.8 for the study region).
+- For the study region as a whole the value is 45.1 °C; in Condesa, 45.5 °C. On the index's 0–100 scale, the indicator scores 27.1 for the study region and 22.4 for Condesa.
 
 ## Map
 

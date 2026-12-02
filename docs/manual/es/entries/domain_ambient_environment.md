@@ -36,18 +36,18 @@ La puntuación del dominio es el compuesto ponderado de Mazziotta–Pareto de la
 
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
-| Puntuación de la región (`uli`) | −2.6 | +2.3 |
-| Puntuación de la región (`uli_plain`) | −1.8 | +1.0 |
+| Puntuación de la región (`uli`) | 30.4 | 37.3 |
+| Puntuación de la región (`uli_plain`) | 29.8 | 34.7 |
 | Áreas con valor | 14,148 de 14,252 manzanas | 13,265 de 14,988 lotes |
-| Mediana (P25–P75), ponderada | −2.0 (−5.7 – +1.1) | +3.0 (+1.0 – +4.2) |
-| Rango | −12.3 – +16.3 | −4.5 – +10.2 |
+| Mediana (P25–P75), ponderada | 31.2 (25.6 – 36.4) | 38.4 (35.2 – 40.8) |
+| Rango | 14.1 – 62.3 | 24.5 – 52.0 |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
-- La región de estudio puntúa −2.6; Condesa queda 2.3 puntos por encima del promedio de la región de estudio.
+- En la escala de 0 a 100, la región de estudio puntúa 30.4 y Condesa 37.3.
 
 ## Mapa
 
 ![Entorno medioambiental](../../figures/es/domain_ambient_environment.png)
 
-*Mapa. Entorno medioambiental: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), en puntos respecto al promedio de la región de estudio (0); azul es mejor.*
+*Mapa. Entorno medioambiental: puntuación por manzana en la región de estudio y por lote en Condesa (recuadro), de 0 (un piso) a 100 (una meta), contra metas fijas y provisionales; más alto es mejor.*

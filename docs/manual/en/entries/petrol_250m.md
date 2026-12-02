@@ -121,17 +121,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 92.2% | 100.0% |
-| Region score (`uli`) | 0.0 | +4.7 |
+| Region score (`uli`) | 92.2 | 100.0 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 100.0% (100.0% – 100.0%) | 100.0% (100.0% – 100.0%) |
 | Range | 0.0% – 100.0% | 100.0% – 100.0% |
-| Score: median (P25–P75) (`uli`) | +4.7 (+4.7 – +4.7) | +4.7 (+4.7 – +4.7) |
+| Score: median (P25–P75) (`uli`) | 100.0 (100.0 – 100.0) | 100.0 (100.0 – 100.0) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: 92.2% of the population live 250 m or more from a petrol station.
 - Condesa: 100.0% of the population live 250 m or more from a petrol station.
-- For the study region as a whole the value is 92.2%; in Condesa, 100.0%. Condesa's score lies 4.7 points above the study region average (0.0 for the study region).
+- For the study region as a whole the value is 92.2%; in Condesa, 100.0%. On the index's 0–100 scale, the indicator scores 92.2 for the study region and 100.0 for Condesa.
 
 ## Map
 

@@ -208,6 +208,7 @@ const S = {
   modelOpen: { es: 'Abrir en tamaño completo', en: 'Open full size' },
   modelZoom: { es: 'Haga clic para acercar o alejar', en: 'Click to zoom in or out' },
   profileMean: { es: 'Nivel medio', en: 'Mean level' },
+  hoverClickHint: { es: 'Haga clic para ver más', en: 'Click for details' },
   profilePenalty: {
     es: 'penalización por desequilibrio', en: 'imbalance penalty',
   },
@@ -547,6 +548,17 @@ export function number(value, digits = 1) {
   return minus(new Intl.NumberFormat(locale(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
+  }).format(value));
+}
+
+/**
+ * A value to at most `digits` significant figures, with no trailing zeros, so
+ * that it claims no more precision than it has: 0.46, 0.0215, 3.99.
+ */
+export function significant(value, digits = 3) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '–';
+  return minus(new Intl.NumberFormat(locale(), {
+    maximumSignificantDigits: digits,
   }).format(value));
 }
 

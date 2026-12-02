@@ -104,17 +104,17 @@ With the fixed goalposts of the parameters file (`min` and `max`, R14), a new va
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
 | Region value | 2,297 m | 6,371 m |
-| Region score (`uli`) | +5.8 | −35.4 |
+| Region score (`uli`) | 68.9 | 0.6 |
 | Areas with a value | 14,216 of 14,252 manzanas | 13,265 of 14,988 lots |
 | Median (P25–P75), weighted | 2,293 m (1,501 m – 3,251 m) | 6,440 m (5,918 m – 6,830 m) |
 | Range | 71 m – 10,582 m | 4,920 m – 7,586 m |
-| Score: median (P25–P75) (`uli`) | +10.4 (−11.8 – +20.0) | −35.6 (−35.7 – −35.3) |
+| Score: median (P25–P75) (`uli`) | 76.4 (39.7 – 92.4) | 0.3 (0.2 – 0.8) |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
 - Study region: On average the nearest fire station is 2,297 m away in a straight line.
 - Condesa: On average the nearest fire station is 6,371 m away in a straight line.
-- For the study region as a whole the value is 2,297 m; in Condesa, 6,371 m. Condesa's score lies 35.4 points below the study region average (+5.8 for the study region).
+- For the study region as a whole the value is 2,297 m; in Condesa, 6,371 m. On the index's 0–100 scale, the indicator scores 68.9 for the study region and 0.6 for Condesa.
 
 ## Map
 

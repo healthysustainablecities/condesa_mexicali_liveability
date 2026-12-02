@@ -50,8 +50,14 @@ export class MeasureTool {
     });
   }
 
-  isActive(map) {
-    return this.active && this.map === map;
+  /**
+   * True while a click on this pane belongs to the tool: every visible pane
+   * until the first click chooses one, then that one.  (Testing `this.map`
+   * instead is true only after that first click, which is too late for the
+   * click itself: it opened an area's popup as well as placing the point.)
+   */
+  armedOn(pane) {
+    return this.active && Boolean(this.handlers && this.handlers.has(pane));
   }
 
   /** True while the tool is armed, on whichever pane. */

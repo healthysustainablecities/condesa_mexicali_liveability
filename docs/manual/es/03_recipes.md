@@ -222,13 +222,15 @@ meta_baja, meta_alta = metas[indicador]
 valor = min(max(valor, meta_baja), meta_alta)
 
 # Donde mayor es mejor, la puntuación va de 70 en la meta baja a 130 en la alta.
-puntuación = 70 + 60 * (valor - meta_baja) / (meta_alta - meta_baja)
+if polaridad == 'positive':
+    puntuación = 70 + 60 * (valor - meta_baja) / (meta_alta - meta_baja)
 
 # Donde menor es mejor (la longitud de vialidades principales a menos de 300 m, por ejemplo), la escala se invierte: 130 en la meta baja, 70 en la alta.
-puntuación = 130 - 60 * (valor - meta_baja) / (meta_alta - meta_baja)
+else:
+    puntuación = 130 - 60 * (valor - meta_baja) / (meta_alta - meta_baja)
 ```
 
-Así, todo indicador puntúa exactamente de 70 a 130, con el punto medio de sus metas (su *referencia*) en 100. Es la escala en que calculan Mazziotta y Pareto, porque la agregación que sigue divide entre la media, que debe quedar lejos de 0. Las puntuaciones se reportan de 0 a 100 (R12), donde 0 es el piso y 100 el objetivo.
+Así, la puntuación de todo indicador queda entre 70 y 130: 70 en la meta peor, 130 en la mejor y 100 en su punto medio (la *referencia* del indicador). Es la escala en que calculan Mazziotta y Pareto, porque la agregación que sigue divide entre la media, que debe quedar lejos de 0. Las puntuaciones se reportan de 0 a 100 (R12), donde 0 es el piso y 100 el objetivo.
 
 **Las metas** ([`MX_Mexicali_2025_ULI.yml:1019`](../data/MX_Mexicali_2025_ULI.yml#L1019); [Anexo C](C_goalposts.md)) son provisionales, en espera de la confirmación del equipo:
 
@@ -242,7 +244,7 @@ Así, todo indicador puntúa exactamente de 70 a 130, con el punto medio de sus 
 | Perímetro de manzana (menor es mejor) | 400 m → 2 km | criterio: una manzana de 100 m → una supermanzana |
 | Caminabilidad con calor (un rango, R9) | 0 → 1 | la escala propia del rango |
 
-Dos indicadores siguen siendo relativos a Mexicali por construcción: los subíndices GUHVI, escalados entre el valor más bajo y el más alto de la ciudad, y la caminabilidad, un rango dentro de la ciudad. La variante `uli_plain` (R12) agrega dos metas: la caminabilidad, una suma de tres puntuaciones estándar, de −6 a 6 (dos desviaciones estándar a cada lado en cada una), y el confort térmico diurno de 30 a 50 °C (menor es mejor), los límites que usa la atenuación de la caminabilidad por calor.
+Dos tipos de indicador siguen siendo relativos a Mexicali por construcción: los tres subíndices GUHVI, escalados entre el valor más bajo y el más alto de la ciudad, y la caminabilidad, que es un rango dentro de la ciudad. La variante `uli_plain` (R12) puntúa dos indicadores de otro modo que el índice publicado, cada uno contra metas propias. La caminabilidad sin atenuación por calor es una suma de tres puntuaciones estándar, y sus metas son −6 y 6, dos desviaciones estándar a cada lado de la media en cada una de las tres. El confort térmico diurno, que solo puntúa esta variante, tiene metas de 30 y 50 °C (menor es mejor), los límites que usa la atenuación de la caminabilidad por calor.
 
 **El archivo de parámetros** registra las metas de cada indicador como `min` y `max` y su referencia (`reference`, su punto medio), con los valores más bajo y más alto observados en los puntos de muestra (`inf`, `sup`) como comparación. Los ajustes del índice son `scale: '0-100'`, que implica `reference: midpoint` y `clip: true` (mantener los valores dentro de las metas).
 
@@ -263,7 +265,7 @@ Un indicador que no varía se descarta con una advertencia. Si mayor o menor es 
 |---|---|---|---|
 | Estructura | 7 indicadores en un solo conjunto | cualquiera | indicadores → 6 dominios → índice, con la misma fórmula en cada nivel |
 | Fórmula | media − varianza ÷ media, de puntuaciones estándar | media − dispersión × coeficiente de variación, ambas ponderadas | la misma que Mazziotta y Pareto |
-| **Peso** (`weight`) | ninguno (todos iguales) | un peso por componente | **1 para todo indicador y todo dominio**: con pesos iguales se reproduce exactamente la fórmula de 2019 |
+| **Peso** (`weight`) | ninguno (todos iguales) | un peso por componente | **1 para todo indicador y todo dominio**: con pesos iguales la agregación se reduce exactamente a la fórmula de 2019 (la normalización difiere, R11) |
 | **Parte** (`share`) | – | – | propia, no está en ninguna de las dos fuentes: un indicador que la hoja de variables ubica en varios dominios cuenta ½ en cada uno de dos, ⅓ en cada uno de tres |
 | **Peso efectivo** | – | – | una consecuencia, no un ajuste: la parte del nivel medio del índice que resulta para cada indicador |
 
@@ -308,11 +310,11 @@ puntuación_dominio = {
 # El índice combina de la misma forma los seis dominios puntuados, cada uno con un peso de dominio de 1.
 puntuación_índice = mazziotta_pareto(puntuación_dominio, {dominio: 1 for dominio in dominios_puntuados})
 
-# Toda puntuación (indicador, dominio e índice) se reporta de 0 a 100: 70 pasa a ser 0, y 130, 100.
+# Toda puntuación, sea de un indicador, de un dominio o del índice, se reporta de 0 a 100: 70 pasa a ser 0, y 130, 100.
 puntuación_reportada = (puntuación_índice - 70) / 0.6
 
-# La penalización se reescala igual, de modo que la puntuación reportada siga siendo la media reportada menos la penalización reportada.
-penalización_reportada = penalización / 0.6
+# Una penalización es la diferencia entre una puntuación media y una puntuación, así que se divide entre 0.6 pero no se desplaza en 70. Así la puntuación reportada sigue siendo la media reportada menos la penalización reportada.
+penalización_reportada = penalización_índice / 0.6
 ```
 
 El peso × parte de un indicador es 1 en un solo dominio, y ½ en cada uno de dos, de modo que en total un indicador compartido no cuenta más que uno de un solo dominio. Un punto se puntúa solo donde todos los indicadores de un dominio y todos los dominios tienen valor (`min_valid`: todos).
@@ -343,7 +345,7 @@ peso_efectivo[i] = sum(
 
 En Mexicali van de 1.7% a 6.2%. Los pesos efectivos describen solo el nivel medio: la penalización depende de los valores.
 
-**Pesos personalizados en el tablero.** El panel de ajustes multiplica estos pesos, de 0 (se deja de lado) a 3, para cualquier dominio y cualquier indicador. El multiplicador de un indicador escala por igual cada una de sus partes. En el navegador el índice se recalcula entonces con la misma fórmula, pero a partir de las puntuaciones promedio de los indicadores de cada área (el *índice de los promedios*). Las puntuaciones publicadas, en cambio, son el *promedio de los índices* de los puntos de muestra del área ([R13](#r13)). Incluso con pesos iguales los dos difieren un poco. En los resultados de septiembre, la diferencia mediana es de +0.4 puntos en manzanas y de 0.0 en lotes de Condesa, y sube a +1.0 en AGEB. Por eso el tablero presenta una puntuación ponderada como exploratoria. [R15](#r15) la convierte en un recálculo exacto por construcción.
+**Pesos personalizados en el tablero.** El panel de ajustes multiplica estos pesos para cualquier dominio y cualquier indicador, en nueve pasos de 0 (se deja de lado) a 4: 0, ⅓, ½, ⅔, 1, 1½, 2, 3 y 4. El multiplicador de un indicador escala por igual cada una de sus partes. En el navegador el índice se recalcula entonces con la misma fórmula, pero a partir de las puntuaciones promedio de los indicadores de cada área (el *índice de los promedios*). Las puntuaciones publicadas, en cambio, son el *promedio de los índices* de los puntos de muestra del área ([R13](#r13)). Incluso con pesos iguales los dos difieren un poco, porque promediar sobre un área empareja parte del desequilibrio que la penalización vería. En los resultados de diciembre, en la escala de 0 a 100, el índice de los promedios es mayor en una mediana de 0.8 puntos en manzanas y de 0.0 en lotes de Condesa, y sube a 2.1 en AGEB. Por eso el tablero presenta una puntuación ponderada como exploratoria. [R15](#r15) la convierte en un recálculo exacto por construcción.
 
 **Práctica.** [`process/subprocesses/_composite_index.py:2009`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2009) `mpi_aggregate()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`, [`process/subprocesses/_composite_index.py:891`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L891) `share_of()`, [`process/subprocesses/_composite_index.py:1165`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1165) `effective_weights()`; en el tablero, `ampi()` en `dashboard/js/uli.js`.
 
@@ -428,9 +430,10 @@ Para recalcular áreas pequeñas con pesos del usuario, como lo requiere una her
 **Teoría.** El índice publicado puntúa los puntos de muestra y los promedia a las áreas (R11–R13). Una herramienta de planeación necesita, en cambio, volver a puntuar rápidamente una manzana o un lote a partir de los promedios de esa área, con los pesos de dominio del propio usuario. Como las metas son fijas, puede hacerlo: los pasos son los de R11 y R12, con dos diferencias, señaladas abajo. Aquí `valor` es el valor promedio de un indicador en un área.
 
 ```python
-# Paso 1 (R11). Mantener el valor promedio del área dentro de las metas y puntuarlo de 70 a 130 (invertido donde menor es mejor).
+# Paso 1 (R11). Mantener el valor promedio del área dentro de las metas y puntuarlo de 70 a 130, invirtiendo la escala donde menor es mejor.
 valor = min(max(valor, meta_baja), meta_alta)
-puntuación = 70 + 60 * (valor - meta_baja) / (meta_alta - meta_baja)
+posición = 60 * (valor - meta_baja) / (meta_alta - meta_baja)
+puntuación = 70 + posición if polaridad == 'positive' else 130 - posición
 
 # Paso 2 (R12). Combinar las puntuaciones de los indicadores de cada dominio, cada uno según su peso por su parte.
 puntuación_dominio = mazziotta_pareto(puntuaciones_del_dominio, peso_por_parte)
@@ -438,7 +441,7 @@ puntuación_dominio = mazziotta_pareto(puntuaciones_del_dominio, peso_por_parte)
 # Paso 3 (R12, con la primera diferencia). Combinar las puntuaciones de los dominios con los pesos de dominio del usuario, 1 si no los cambia.
 puntuación_índice = mazziotta_pareto(puntuación_dominio, peso_de_dominio_del_usuario)
 
-# Paso 4 (R12). Reportar toda puntuación de 0 a 100: 70 pasa a ser 0, y 130, 100.
+# Paso 4 (R12). Reportar toda puntuación, sea de un indicador, de un dominio o del índice, de 0 a 100: 70 pasa a ser 0, y 130, 100.
 puntuación_reportada = (puntuación - 70) / 0.6
 ```
 
@@ -549,6 +552,6 @@ def uli_100(promedio_del_área, metas, parámetros, pesos_de_dominio=None):
 - la puntuación de cada dominio (`<dominio>_100`) y el índice (`uli_100`);
 - el índice con cada dominio duplicado (`_x2`) y retirado (`_off`).
 
-Una implementación debería reproducirlos salvo redondeo. Las dos filas de región puntúan los promedios propios de cada región, para comprobar la fórmula. Recalculadas así a partir de los resultados de septiembre, como medias ponderadas por población de sus áreas pequeñas, Mexicali y Condesa puntúan 41.6 y 19.7. Las puntuaciones publicadas, promediadas desde los puntos de muestra (R13), pueden diferir un poco.
+Una implementación debería reproducirlos salvo redondeo. Las dos filas de región puntúan los promedios propios de cada región, para comprobar la fórmula. Recalculadas así a partir de los resultados de septiembre, como medias ponderadas por población de sus áreas pequeñas, Mexicali y Condesa puntúan 41.6 y 19.7. Las puntuaciones publicadas, promediadas desde los puntos de muestra (R13), son 41.4 para Mexicali y 19.7 para Condesa, así que los dos métodos coinciden con una diferencia de 0.2 puntos o menos.
 
 **Práctica.** En el tablero, `ampi()` en `dashboard/js/uli.js`. El prototipo [`build/manual/scale_0_100.py`](../../../build/manual/scale_0_100.py) recupera los promedios de cada área a partir de sus puntuaciones publicadas de septiembre (de forma exacta en la malla de 100 m) y los vuelve a puntuar como se indica arriba; reproduce `ampi()` del tablero con seis decimales. GHSCI puntúa el índice publicado de la misma forma en los puntos de muestra, pues la configuración fija `scale: '0-100'` y da `goalposts` a cada indicador (R11): [`process/subprocesses/_composite_index.py:1735`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1735) `resolve_parameters()`, [`process/subprocesses/_composite_index.py:1982`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L1982) `normalise()`, [`process/subprocesses/_composite_index.py:2045`](https://github.com/healthysustainablecities/global-indicators/blob/01a8c2a518736200121bc23b5db7554f727d6c23/process/subprocesses/_composite_index.py#L2045) `score()`. Puntuadas por GHSCI, las ocho áreas de prueba coinciden con los valores de prueba con una diferencia menor a 0.00003 (`build/_work/scale_0_100/check_ghsci_scale.py`).

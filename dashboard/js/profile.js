@@ -699,7 +699,8 @@ function wireDomainHover(element, focusKey) {
 export function componentLabel(structure, column) {
   if (!structure || !column) return '';
   const columns = structure.columns || {};
-  if (column === columns.index) return t('profileIndexWhole');
+  // the index by its own name, as the reader knows it, not as "the index"
+  if (column === columns.index) return label(structure.label, t('profileIndexWhole'));
   if (column === columns.mean) return t('profileMean');
   if (column === columns.penalty) return t('profilePenalty');
   const domain = structure.domains.find((d) => d.column === column);
@@ -744,7 +745,11 @@ export function renderProfile(
   drawn += 1;
   const hatch = `profile-hatch-${drawn}`;
   // the index's own classes: colours for a region whose index gives none
-  const breaks = app.vocab.breaks[columns.index];
+  // a score computed from custom weights (~custom_index) has no exported
+  // classes of its own: it takes the published index's, as the map does
+  const breaks = app.vocab.breaks[columns.index]
+    || app.vocab.breaks[((app.uli && app.uli.base) || structure).columns.index]
+    || null;
   const classification = breaks
     ? classify(
       { column: columns.index, direction: negative

@@ -98,17 +98,17 @@ Con las metas fijas del archivo de parámetros (`min` y `max`, R14), un nuevo va
 | Medida | Región de estudio (Mexicali con Condesa) | Condesa |
 |---|---|---|
 | Valor de la región | 0.33 | – |
-| Puntuación de la región (`uli`) | +3.7 | −14.1 |
+| Puntuación de la región (`uli`) | 32.6 | 2.9 |
 | Áreas con valor | 0 de 14,252 manzanas | – |
 | Mediana (P25–P75), ponderada | – | – |
 | Rango | – | – |
-| Puntuación: mediana (P25–P75) (`uli`) | +2.1 (−13.4 – +15.1) | −15.8 (−15.8 – −15.8) |
+| Puntuación: mediana (P25–P75) (`uli`) | 29.9 (4.0 – 51.6) | 0.0 (0.0 – 0.0) |
 
 *Distribuciones: manzanas de la región de estudio ponderadas por su población censal (2020); lotes de Condesa con igual peso (3.2 residentes supuestos por lote). Los valores de la región son los que GHSCI reporta para cada región en conjunto.*
 
 - Región de estudio: Diversidad media de sectores económicos de 0.33 (0-1).
 - Condesa: Diversidad media de sectores económicos de – (0-1).
-- Para la región de estudio en su conjunto, el valor es 0.33; en Condesa, –. La puntuación de Condesa queda 14.1 puntos por debajo del promedio de la región de estudio (+3.7 para la región de estudio).
+- Para la región de estudio en su conjunto, el valor es 0.33; en Condesa, –. En la escala de 0 a 100 del índice, el indicador puntúa 32.6 en la región de estudio y 2.9 en Condesa.
 
 ## Mapa
 

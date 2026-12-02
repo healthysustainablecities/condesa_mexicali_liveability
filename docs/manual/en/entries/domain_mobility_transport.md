@@ -36,18 +36,18 @@ The domain score is the weighted Mazziotta–Pareto composite of its indicators'
 
 | Measure | Study region (Mexicali incl. Condesa) | Condesa |
 |---|---|---|
-| Region score (`uli`) | +2.4 | −15.4 |
-| Region score (`uli_plain`) | +2.0 | −14.4 |
+| Region score (`uli`) | 42.6 | 15.1 |
+| Region score (`uli_plain`) | 44.2 | 17.2 |
 | Areas with a value | 14,216 of 14,252 manzanas | 12,862 of 14,988 lots |
-| Median (P25–P75), weighted | +2.4 (−3.1 – +6.4) | −15.5 (−17.1 – −12.9) |
-| Range | −26.4 – +26.7 | −21.3 – −6.6 |
+| Median (P25–P75), weighted | 41.9 (33.4 – 48.7) | 14.1 (12.3 – 19.0) |
+| Range | 2.4 – 91.0 | 3.6 – 29.6 |
 
 *Distributions: study region manzanas weighted by census population (2020); Condesa lots weighted equally (3.2 residents assumed per lot). Region values are those GHSCI reports for each region as a whole.*
 
-- The study region scores +2.4; Condesa lies 15.4 points below the study region average.
+- On the 0–100 scale, the study region scores 42.6 and Condesa 15.1.
 
 ## Map
 
 ![Mobility and transport](../../figures/en/domain_mobility_transport.png)
 
-*Map. Mobility and transport: score by manzana across the study region and by lot in Condesa (inset), in points from the study region average (0); blue is better.*
+*Map. Mobility and transport: score by manzana across the study region and by lot in Condesa (inset), from 0 (a floor) to 100 (a target), against fixed, provisional goalposts; higher is better.*
